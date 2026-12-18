@@ -1090,7 +1090,7 @@ $('guestBtn').onclick = async () => {
   $('guestBtn').disabled = true; $('loginMsg').innerHTML = '<span class="spin"></span> 들어가는 중…';
   const { error } = await sb.auth.signInAnonymously();
   $('guestBtn').disabled = false;
-  $('loginMsg').textContent = error ? '지금은 둘러보기가 닫혀 있어요. 이메일로 로그인해 주세요.' : '';
+  $('loginMsg').textContent = error ? '지금은 둘러보기가 닫혀 있어요. (' + error.message + ')' : '';
 };
 $('logout').onclick = async () => {
   if (!confirm('로그아웃할까요? 이 기기의 기록 사본도 지워져요(계정에는 남아 있어요).')) return;
