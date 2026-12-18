@@ -143,6 +143,7 @@ dialog::backdrop{background:#000a}
       <button class="pri" id="loginBtn">로그인 링크 받기</button>
     </form>
     <p class="mute" id="loginMsg" style="margin:10px 0 0"></p>
+    <button id="guestBtn" style="width:100%;margin-top:6px">이메일 없이 둘러보기</button>
   </div>
 </section>
 
@@ -1084,6 +1085,13 @@ $('loginForm').onsubmit = async e => {
   $('loginBtn').disabled = false;
   $('loginMsg').textContent = error ? '보내지 못했어요: ' + error.message : '메일을 보냈어요. 이 폰에서 메일을 열고 링크를 눌러 주세요. (스팸함도 확인)';
 };
+$('guestBtn').onclick = async () => {
+  if (!sb) { $('loginMsg').textContent = '인터넷 연결을 확인하고 다시 시도해 주세요.'; return; }
+  $('guestBtn').disabled = true; $('loginMsg').innerHTML = '<span class="spin"></span> 들어가는 중…';
+  const { error } = await sb.auth.signInAnonymously();
+  $('guestBtn').disabled = false;
+  $('loginMsg').textContent = error ? '지금은 둘러보기가 닫혀 있어요. 이메일로 로그인해 주세요.' : '';
+};
 $('logout').onclick = async () => {
   if (!confirm('로그아웃할까요? 이 기기의 기록 사본도 지워져요(계정에는 남아 있어요).')) return;
   await sb?.auth.signOut(); localStorage.removeItem(LS); localStorage.removeItem('guitar-content'); localStorage.removeItem('guitar-lib'); location.hash = ''; location.reload();
@@ -1099,14 +1107,14 @@ fillMet(); route();
     user = data.session?.user || null;
     sb.auth.onAuthStateChange((ev, s) => {
       const was = user?.id; user = s?.user || null;
-      if (user && user.id !== was) { $('who').textContent = '로그인: ' + (user.email || ''); if (/access_token|error_description/.test(location.hash)) history.replaceState(null, '', appUrl() + '#today'); route(); loadContent().then(pull); }
+      if (user && user.id !== was) { $('who').textContent = '로그인: ' + (user.email || '둘러보기(손님)'); if (/access_token|error_description/.test(location.hash)) history.replaceState(null, '', appUrl() + '#today'); route(); loadContent().then(pull); }
     });
     if (/access_token|error_description/.test(location.hash)) {
       if (/error_description/.test(location.hash)) { const msg = decodeURIComponent((/error_description=([^&]*)/.exec(location.hash)||[])[1]||'').replace(/\+/g,' '); history.replaceState(null, '', appUrl()); route(); $('loginMsg').textContent = '로그인 링크가 만료됐거나 이미 쓰였어요. 다시 받아 주세요. (' + msg + ')'; }
       else history.replaceState(null, '', appUrl() + '#today');
     }
     authKnown = true;
-    if (user) { $('who').textContent = '로그인: ' + (user.email || ''); route(); await loadContent(); await pull(); }
+    if (user) { $('who').textContent = '로그인: ' + (user.email || '둘러보기(손님)'); route(); await loadContent(); await pull(); }
     else { setSync('로그인이 필요해요'); route(); }
   } catch(e) { setSync('오프라인 — 이 기기 사본으로 보여요'); }
 })();
