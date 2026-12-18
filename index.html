@@ -708,6 +708,31 @@ const AT = 'https://cdn.jsdelivr.net/npm/@coderline/alphatab@1.9.0/dist/';
 let atLoad = null, shownTex = '', atApi = null;
 const limit = (p, ms, msg) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej({ message:msg }), ms))]);
 const loadAT = () => atLoad ||= new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = AT + 'alphaTab.min.js'; sc.onload = () => res(window.alphaTab); sc.onerror = () => { atLoad = null; rej({ message:'악보 도구를 불러오지 못했어요.' }); }; document.head.append(sc); });
+// 마지막 줄 마디 수가 적으면 늘리지 않고 다른 줄과 같은 마디 길이로(alphaTab 페이지 레이아웃 보정)
+let AT_EQ = 0;
+function patchAT(at){
+  const f = at?.Environment?.layoutEngines?.get(0); if (!f || f.__eq) return; f.__eq = 1;
+  const make = f.createLayout;
+  f.createLayout = r => {
+    const l = make(r);
+    for (let pr = Object.getPrototypeOf(l); pr && !pr.__eq; pr = Object.getPrototypeOf(pr)) {
+      const fk = Object.getOwnPropertyNames(pr).find(k => { try { return typeof pr[k] === 'function' && /lastSystemFillThreshold/.test(pr[k].toString()); } catch(e) { return false; } });
+      if (!fk) continue;
+      const m = /this\.([\w$]+)\(\s*\w+\s*,\s*\w+\s*\?\s*this\.([\w$]+)\s*:/.exec(pr[fk].toString()); if (!m) break;
+      const [, sk, mk] = m, orig = pr[fk]; pr.__eq = 1;
+      pr[fk] = function(sys){
+        const k = sys.masterBarsRenderers?.length || 0, W = this[mk];
+        if (sys.isLast && AT_EQ > 1 && k > 0 && k < AT_EQ && W > 0) {
+          const fixed = sys.totalFixedOverhead || 0, acc = sys.accoladeWidth || 0;
+          this[sk](sys, Math.min(W, acc + fixed + (W - acc - fixed) * k / AT_EQ)); sys.finalizeSystem(); return;
+        }
+        return orig.call(this, sys);
+      };
+      break;
+    }
+    return l;
+  };
+}
 async function renderSheet(t, p=''){
   const tex = t.score?.tex || '', k = p + curTask + curRoutine + '|' + tex + '|' + (t.score?.ts||'');
   if (k === shownTex) return; shownTex = k;
@@ -721,6 +746,7 @@ async function renderSheet(t, p=''){
     const [n, d] = (t.score.ts || '4/4').split('/');
     const inner = document.createElement('div'); inner.className = 'sheetIn'; el.append(inner); sheetRO.observe(inner);
     const lines = (t.score.lines || []).map(x => parseInt(x)).filter(x => x > 0 && x < 9);
+    patchAT(at); AT_EQ = lines.length ? Math.max(...lines) : 0;
     atApi = new at.AlphaTabApi(inner, {
       core:{ fontDirectory: AT + 'font/', useWorkers:false, engine:'svg', enableLazyLoading:false },
       display:{ staveProfile:'ScoreTab', scale:0.9, padding:[6,6,6,6], lastSystemFillThreshold:0.3, systemsLayoutMode: lines.length ? 'UseModelLayout' : 'Automatic' },
