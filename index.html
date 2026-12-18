@@ -438,13 +438,16 @@ async function saveLib(){
 }
 // 예전에 내 폴더에 올린 오디오를 공용 폴더로 한 번 옮김
 async function migrateAudio(tracks){
-  const out = [];
+  const out = [], bad = [];
   for (const x of tracks) {
+    if (x.path.startsWith('shared/')) { out.push(x); continue; }
     const to = 'shared/' + x.path.split('/').pop();
     const { error } = await sb.storage.from('audio').copy(x.path, to);
     if (!error || /exists/i.test(error.message||'')) out.push({ ...x, path:to });
+    else { out.push(x); bad.push(error.message); }
   }
   if (out.length) { LIB = { tracks:out }; await saveLib(); }
+  if (bad.length) toast('오디오 공유 폴더로 옮기기 실패 ' + bad.length + '개: ' + bad[0]);
 }
 async function pull(){
   if (!sb || !user) return;
@@ -458,7 +461,10 @@ async function pull(){
   if (meta.settings && !pend.includes('settings')) Object.assign(S.settings, meta.settings);
   const sd = await sb.from('shared_docs').select('key,value');
   if (!sd.error) { const lib = sd.data.find(x => x.key === 'library'); LIB = lib?.value?.tracks ? lib.value : { tracks:[] }; try { localStorage.setItem('guitar-lib', JSON.stringify(LIB)); } catch(e) {} }
-  if (isOwner() && !LIB.tracks.length && meta.library?.tracks?.length) await migrateAudio(meta.library.tracks);
+  if (isOwner()) {
+    const src = LIB.tracks.length ? LIB.tracks : (meta.library?.tracks || []);
+    if (src.some(x => !x.path.startsWith('shared/'))) await migrateAudio(src);
+  }
   saveLocal(); autoDay(); renderAll();
   setSync('저장됨 · 모든 기기에서 같은 기록');
   pend.forEach(push);
