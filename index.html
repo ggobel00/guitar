@@ -721,7 +721,7 @@ async function renderSheet(t, p=''){
     atApi = new at.AlphaTabApi(inner, {
       core:{ fontDirectory: AT + 'font/', useWorkers:false, engine:'svg', enableLazyLoading:false },
       display:{ staveProfile:'ScoreTab', scale:0.9, padding:[6,6,6,6], lastSystemFillThreshold:0.3, systemsLayoutMode: lines.length ? 'UseModelLayout' : 'Automatic' },
-      notation:{ fingeringMode:'SingleNoteEffectBand', elements:{ scoreTitle:false, trackNames:false, guitarTuning:false, effectDynamics:false, effectTempo:false } },
+      notation:{ fingeringMode:'SingleNoteEffectBand', elements:{ scoreTitle:false, trackNames:false, guitarTuning:false, effectDynamics:false, effectTempo:false, chordDiagrams:false } },
       player:{ enablePlayer:false }
     });
     const fail = () => { if (shownTex !== k) return; el.textContent = ''; el.hidden = true; st.textContent = '이 악보는 그리지 못했어요.'; };
