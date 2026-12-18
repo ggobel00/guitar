@@ -162,6 +162,11 @@ dialog::backdrop{background:#000a}
     <p class="mute" style="margin:8px 0 0">숙제 = 과제마다 계획한 단계(BPM)별 성공 횟수 채우기. 매일 새로 시작해요.</p>
   </div>
   <div class="card">
+    <div class="row sp"><h2 style="margin:0">매일 기본기</h2><span class="pill" id="rtStreak"></span></div>
+    <p class="mute" style="margin:6px 0 10px">크로매틱 하나, 펜타토닉 하나가 매일 바뀌어요. 조금이라도 하면 ✓ (메트로놈 1분 이상이면 자동).</p>
+    <div class="stack" id="rtToday"></div>
+  </div>
+  <div class="card">
     <h2>오늘 한 연습</h2>
     <div class="stats">
       <div><b id="tReps">0</b><span>반복</span></div>
@@ -227,6 +232,27 @@ dialog::backdrop{background:#000a}
     <ul class="hist" id="hist" style="margin-top:8px"></ul>
     <p class="mute" id="histEmpty">아직 기록이 없어요.</p>
   </div>
+</section>
+
+<!-- ================= 기본기 화면 ================= -->
+<section id="v-routine" hidden>
+  <div class="card theory">
+    <div class="mute" id="rKind"></div>
+    <h2 id="rName" style="font-size:22px;margin:0 0 8px"></h2>
+    <div id="rTheory"></div>
+  </div>
+  <div class="card">
+    <div id="rsheet" class="sheet"></div>
+    <p class="mute" id="rsheetState" style="margin:0"></p>
+  </div>
+  <div class="card">
+    <button id="rDone" class="pri" style="width:100%;min-height:52px;font-size:17px"></button>
+    <p class="mute" id="rNote" style="margin:8px 0 0"></p>
+  </div>
+  <details class="card">
+    <summary style="font-size:17px">다른 패턴 고르기</summary>
+    <div class="stack" id="rList"></div>
+  </details>
 </section>
 
 <!-- ================= 과제 화면 ================= -->
@@ -672,13 +698,13 @@ const AT = 'https://cdn.jsdelivr.net/npm/@coderline/alphatab@1.9.0/dist/';
 let atLoad = null, shownTex = '', atApi = null;
 const limit = (p, ms, msg) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej({ message:msg }), ms))]);
 const loadAT = () => atLoad ||= new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = AT + 'alphaTab.min.js'; sc.onload = () => res(window.alphaTab); sc.onerror = () => { atLoad = null; rej({ message:'악보 도구를 불러오지 못했어요.' }); }; document.head.append(sc); });
-async function renderSheet(t){
-  const tex = t.score?.tex || '', k = curTask + '|' + tex + '|' + (t.score?.ts||'');
+async function renderSheet(t, p=''){
+  const tex = t.score?.tex || '', k = p + curTask + curRoutine + '|' + tex + '|' + (t.score?.ts||'');
   if (k === shownTex) return; shownTex = k;
   try { atApi?.destroy(); } catch(e) {} atApi = null;
-  const el = $('sheet'); el.textContent = ''; el.style.height = ''; el.hidden = !tex;
-  if (!tex) { $('sheetState').textContent = '아직 악보가 없어요.'; return; }
-  $('sheetState').innerHTML = '<span class="spin"></span> 악보 그리는 중…';
+  const el = $(p+'sheet'), st = $(p+'sheetState'); el.textContent = ''; el.style.height = ''; el.hidden = !tex;
+  if (!tex) { st.textContent = '아직 악보가 없어요.'; return; }
+  st.innerHTML = '<span class="spin"></span> 악보 그리는 중…';
   try {
     const at = await limit(loadAT(), 30000, '악보 도구를 불러오지 못했어요.');
     if (shownTex !== k) return;
@@ -691,23 +717,80 @@ async function renderSheet(t){
       notation:{ fingeringMode:'SingleNoteEffectBand', elements:{ scoreTitle:false, trackNames:false, guitarTuning:false, effectDynamics:false, effectTempo:false } },
       player:{ enablePlayer:false }
     });
-    const fail = () => { if (shownTex !== k) return; el.textContent = ''; el.hidden = true; $('sheetState').textContent = '이 악보는 그리지 못했어요.'; };
+    const fail = () => { if (shownTex !== k) return; el.textContent = ''; el.hidden = true; st.textContent = '이 악보는 그리지 못했어요.'; };
     atApi.error.on(fail);
-    atApi.renderFinished.on(() => { if (shownTex !== k) return; fitSheet(); $('sheetState').textContent = ''; });
+    atApi.renderFinished.on(() => { if (shownTex !== k) return; fitSheet(p); st.textContent = ''; });
     try {
       const imp = new at.importer.AlphaTexImporter(); imp.initFromString(`\\ts (${+n||4} ${+d||4}) ` + tex, atApi.settings);
       const score = imp.readScore();
       if (lines.length) { const tr = score.tracks[0]; tr.systemsLayout = lines; tr.defaultSystemsLayout = lines[lines.length-1]; score.systemsLayout = lines; score.defaultSystemsLayout = lines[lines.length-1]; }
       atApi.renderScore(score);
     } catch(e) { fail(); }
-  } catch(err) { el.hidden = true; $('sheetState').textContent = err?.message || '악보를 그리지 못했어요.'; }
+  } catch(err) { el.hidden = true; st.textContent = err?.message || '악보를 그리지 못했어요.'; }
 }
-function fitSheet(){
-  const el = $('sheet'), inner = el.querySelector('.sheetIn'); if (!inner) return;
+function fitSheet(p=''){
+  const el = $(p+'sheet'), inner = el.querySelector('.sheetIn'); if (!inner) return;
   const k = Math.min(1, el.clientWidth / 720), h = Math.max(inner.scrollHeight, inner.querySelector('.at-surface')?.offsetHeight || 0);
   inner.style.transform = `scale(${k})`; el.style.height = Math.ceil(h * k) + 'px';
 }
-const sheetRO = new ResizeObserver(() => fitSheet()); sheetRO.observe($('sheet'));
+const sheetRO = new ResizeObserver(() => { fitSheet(); fitSheet('r'); }); sheetRO.observe($('sheet')); sheetRO.observe($('rsheet'));
+
+/* ================= 매일 기본기 ================= */
+let curRoutine = '';
+const RT = () => (CONTENT.routines || []);
+const rtById = id => RT().find(x => 'r_' + x.id === id);
+const KIND = { chromatic:'크로매틱', penta:'펜타토닉' };
+function rtToday(){
+  const idx = Math.floor(parse(today()) / 864e5), out = [];
+  for (const k of ['chromatic','penta']) { const l = RT().filter(x => x.kind === k); if (l.length) out.push('r_' + l[((idx % l.length) + l.length) % l.length].id); }
+  return out;
+}
+const rtDone = (id, date) => (S.days[date || today()]?.rt || []).includes(id);
+function rtMark(id, on){
+  const k = today(), d = S.days[k] || { date:k, log:[] }, rt = (d.rt || []).filter(x => x !== id);
+  if (on) rt.push(id);
+  S.days[k] = { ...d, rt }; push(k);
+}
+function rtStreak(){
+  let n = 0; const c = new Date(); const has = d => (S.days[key(d)]?.rt || []).length > 0;
+  if (!has(c)) c.setDate(c.getDate()-1);
+  while (has(c)) { n++; c.setDate(c.getDate()-1); }
+  return n;
+}
+function rtCard(id){
+  const x = rtById(id); if (!x) return '';
+  const ok = rtDone(id);
+  return `<button class="tcard" data-rt="${id}"><span class="k ${x.kind==='penta'?'b':'m'}">${x.kind==='penta'?'펜':'크'}</span>
+    <span><span class="mute">${KIND[x.kind]} · ${x.bpm[0]}~${x.bpm[1]} BPM</span><br><span class="t">${esc(x.name)}</span></span>
+    <span class="pill ${ok?'ok':''}">${ok?'했어요 ✓':'오늘 아직'}</span></button>`;
+}
+function renderRoutineToday(){
+  const ids = rtToday();
+  $('rtToday').innerHTML = ids.length ? ids.map(rtCard).join('') : '<p class="mute" style="margin:0">로그인하면 연습 목록이 보여요.</p>';
+  const n = rtStreak(); $('rtStreak').textContent = `연속 ${n}일`; $('rtStreak').className = 'pill ' + (n ? 'ok' : '');
+}
+function renderRoutine(){
+  if (!curRoutine) return;
+  const x = rtById(curRoutine); if (!x) return;
+  $('hTitle').textContent = KIND[x.kind];
+  $('rKind').textContent = KIND[x.kind] + ' · 권장 ' + x.bpm[0] + ' → ' + x.bpm[1] + ' BPM';
+  $('rName').textContent = x.name;
+  const box = $('rTheory'); box.textContent = '';
+  const add = (tag, txt, parent=box) => { const e = document.createElement(tag); e.textContent = txt; parent.append(e); return e; };
+  if (x.theory?.summary) add('p', x.theory.summary).style.fontWeight = '700';
+  if (x.theory?.points?.length) { const ul = add('ul',''); x.theory.points.forEach(v => add('li', v, ul)); }
+  if (x.theory?.howTo?.length) { const d = add('details',''); add('summary','연습 팁', d).style.minHeight = '36px'; const ul = add('ul','',d); x.theory.howTo.forEach(v => add('li', v, ul)); }
+  renderSheet({ score:x.score }, 'r');
+  const ok = rtDone(curRoutine);
+  $('rDone').textContent = ok ? '오늘 했어요 ✓ (취소하려면 누르기)' : '오늘 이 연습 했어요';
+  $('rDone').className = ok ? '' : 'pri';
+  const sec = S.days[today()]?.time?.[curRoutine] || 0;
+  $('rNote').textContent = `오늘 ${Math.round(sec/60)}분 · 메트로놈을 켜고 1분 넘게 하면 자동으로 ✓ 돼요. 편한 BPM에서 시작해 소리가 깨끗하면 5씩 올리세요.`;
+  const today2 = rtToday();
+  $('rList').innerHTML = ['chromatic','penta'].map(k => `<h3 style="margin:8px 0 0">${KIND[k]}</h3>` + RT().filter(v => v.kind === k).map(v => rtCard('r_' + v.id)).join('')).join('');
+}
+document.addEventListener('click', e => { const o = e.target.closest('[data-rt]'); if (o) location.hash = '#r-' + o.dataset.rt.slice(2); });
+$('rDone').onclick = () => { rtMark(curRoutine, !rtDone(curRoutine)); renderAll(); if (rtDone(curRoutine)) toast('기록했어요. 내일도 조금씩!'); };
 
 const CHECKS = ['박자가 메트로놈과 어긋나지 않는다','틀린 음·잡음 없이 깨끗하다','악보를 거의 안 보고 칠 수 있다','손에 무리한 힘이 들어가지 않는다'];
 function renderMaster(id){
@@ -727,7 +810,7 @@ function renderMaster(id){
   };
 }
 
-function renderAll(){ renderToday(); renderDays(); renderLib(); if (!$('v-growth').hidden) renderGrowth(); renderTask(); }
+function renderAll(){ renderToday(); renderRoutineToday(); renderRoutine(); renderDays(); renderLib(); if (!$('v-growth').hidden) renderGrowth(); renderTask(); }
 
 /* ================= 동작 ================= */
 // 내 기록에는 바꾼 값만 저장 (교재 내용은 tasks.json에서 계속 최신으로)
@@ -770,7 +853,8 @@ function tickTime(){
     const time = { ...(d.time||{}) }; time[tickTask] = Math.round((time[tickTask]||0) + sec);
     S.days[k] = { ...d, time };
   }
-  tickAt = playing ? now : 0; tickTask = playing ? curTask : '';
+  if (tickTask && tickTask.startsWith('r_') && (S.days[today()]?.time?.[tickTask] || 0) >= 60 && !rtDone(tickTask)) { rtMark(tickTask, true); toast('1분 넘게 연습해서 오늘 기본기 ✓'); }
+  tickAt = playing ? now : 0; tickTask = playing ? (curTask || curRoutine) : '';
 }
 setInterval(() => { if (tickAt) tickTime(); }, 15000);
 function flushTime(){ tickTime(); if (S.days[today()]) push(today()); renderToday(); }
@@ -953,15 +1037,18 @@ $('go').onclick = () => M.on ? stop() : start();
 
 /* ================= 화면 전환 ================= */
 function route(){
-  const h = location.hash, m = /^#day-(\d{1,2})-([mb])$/.exec(h);
-  let v = m && +m[1] >= 1 && +m[1] <= 30 ? 'task' : h==='#days' ? 'days' : h==='#growth' ? 'growth' : 'today';
+  const h = location.hash, m = /^#day-(\d{1,2})-([mb])$/.exec(h), rm = /^#r-(\w+)$/.exec(h);
+  let v = m && +m[1] >= 1 && +m[1] <= 30 ? 'task' : rm ? 'routine' : h==='#days' ? 'days' : h==='#growth' ? 'growth' : 'today';
   if (authKnown && !user) v = 'login';
   const nt = v==='task' ? tid(+m[1], m[2]) : '';
-  if (nt !== curTask) { stop(); $('aud').pause(); M.touched = false; curTask = nt; shownAud = ''; if (nt) { S.settings.lastTask = nt; push('settings'); } }
-  for (const n of ['login','today','days','growth','task']) $('v-'+n).hidden = n!==v;
+  const nr = v==='routine' ? 'r_' + rm[1] : '';
+  if (nt !== curTask || nr !== curRoutine) { stop(); $('aud').pause(); M.touched = false; curTask = nt; curRoutine = nr; shownAud = ''; if (nt) { S.settings.lastTask = nt; push('settings'); } if (nr && rtById(nr)) setBpm(rtById(nr).bpm[0]); }
+  for (const n of ['login','today','days','growth','task','routine']) $('v-'+n).hidden = n!==v;
   for (const n of ['today','days','growth']) $('n-'+n).classList.toggle('on', n===v);
-  $('nav').hidden = v==='task' || v==='login'; $('pbar').hidden = v!=='task'; $('back').hidden = v!=='task';
-  if (v !== 'task') $('hTitle').textContent = '기타 연습 노트';
+  const pr = v==='task' || v==='routine';
+  $('nav').hidden = pr || v==='login'; $('pbar').hidden = !pr; $('back').hidden = !pr;
+  $('ok').hidden = $('ng').hidden = v==='routine'; $('pbar').querySelector('.in').style.gridTemplateColumns = v==='routine' ? 'auto 1fr auto' : '';
+  if (!pr) $('hTitle').textContent = '기타 연습 노트';
   renderAll(); if (v==='growth') renderGrowth();
   scrollTo(0,0);
 }
