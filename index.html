@@ -746,10 +746,23 @@ function rtToday(){
   return out;
 }
 const rtDone = (id, date) => (S.days[date || today()]?.rt || []).includes(id);
-function rtMark(id, on){
-  const k = today(), d = S.days[k] || { date:k, log:[] }, rt = (d.rt || []).filter(x => x !== id);
-  if (on) rt.push(id);
-  S.days[k] = { ...d, rt }; push(k);
+// 체크할 때 그때 메트로놈 BPM을 '깔끔하게 마무리한 BPM'으로 저장
+function rtMark(id, on, bpm){
+  const k = today(), d = S.days[k] || { date:k, log:[] }, rt = (d.rt || []).filter(x => x !== id), rtb = { ...(d.rtb || {}) };
+  if (on) { rt.push(id); if (bpm) rtb[id] = bpm; } else delete rtb[id];
+  S.days[k] = { ...d, rt, rtb }; push(k);
+}
+// 지난 기록: 오늘 이전 가장 최근 날짜와 BPM
+function rtLast(id, beforeToday){
+  const ks = Object.keys(S.days).filter(k => isDay(k) && S.days[k].rtb?.[id] && (!beforeToday || k < today())).sort();
+  const k = ks[ks.length-1]; return k ? { date:k, bpm:S.days[k].rtb[id] } : null;
+}
+const agoTxt = k => { const n = daysAgo(k); return n === 0 ? '오늘' : n === 1 ? '어제' : n + '일 전'; };
+function rtBtn(){
+  if (!curRoutine) return;
+  const tb = S.days[today()]?.rtb?.[curRoutine], ok = rtDone(curRoutine);
+  $('rDone').textContent = !ok ? `오늘 ${M.bpm} BPM에서 깔끔하게 했어요 ✓` : tb && tb !== M.bpm ? `기록을 ${M.bpm} BPM으로 바꾸기 (지금 ${tb})` : `오늘 ${tb || ''} BPM 완료 ✓ · 누르면 취소`;
+  $('rDone').className = ok && (!tb || tb === M.bpm) ? '' : 'pri';
 }
 function rtStreak(){
   let n = 0; const c = new Date(); const has = d => (S.days[key(d)]?.rt || []).length > 0;
@@ -759,9 +772,9 @@ function rtStreak(){
 }
 function rtCard(id){
   const x = rtById(id); if (!x) return '';
-  const ok = rtDone(id);
+  const ok = rtDone(id), last = rtLast(id);
   return `<button class="tcard" data-rt="${id}"><span class="k ${x.kind==='penta'?'b':'m'}">${x.kind==='penta'?'펜':'크'}</span>
-    <span><span class="mute">${KIND[x.kind]} · ${x.bpm[0]}~${x.bpm[1]} BPM</span><br><span class="t">${esc(x.name)}</span></span>
+    <span><span class="mute">${KIND[x.kind]} · ${last ? `지난번 ${last.bpm} BPM (${agoTxt(last.date)})` : `권장 ${x.bpm[0]}~${x.bpm[1]} BPM`}</span><br><span class="t">${esc(x.name)}</span></span>
     <span class="pill ${ok?'ok':''}">${ok?'했어요 ✓':'오늘 아직'}</span></button>`;
 }
 function renderRoutineToday(){
@@ -782,15 +795,21 @@ function renderRoutine(){
   if (x.theory?.howTo?.length) { const d = add('details',''); add('summary','연습 팁', d).style.minHeight = '36px'; const ul = add('ul','',d); x.theory.howTo.forEach(v => add('li', v, ul)); }
   renderSheet({ score:x.score }, 'r');
   const ok = rtDone(curRoutine);
-  $('rDone').textContent = ok ? '오늘 했어요 ✓ (취소하려면 누르기)' : '오늘 이 연습 했어요';
-  $('rDone').className = ok ? '' : 'pri';
+  rtBtn();
   const sec = S.days[today()]?.time?.[curRoutine] || 0;
-  $('rNote').textContent = `조금이라도 연습했으면 위 버튼으로 체크하세요. 편한 BPM에서 시작해 소리가 깨끗하면 5씩 올리세요.`;
+  const last = rtLast(curRoutine, true);
+  $('rNote').textContent = (last ? `지난번 ${fmt(last.date)} (${agoTxt(last.date)}) ${last.bpm} BPM에서 마무리했어요. 그 BPM으로 시작해요. ` : '처음 하는 패턴이에요. 권장 시작 BPM으로 맞췄어요. ')
+    + '소리가 깨끗하게 나는 가장 빠른 BPM에 메트로놈을 맞춘 뒤 버튼을 누르면 그 BPM이 기록돼요.';
   const today2 = rtToday();
   $('rList').innerHTML = ['chromatic','penta'].map(k => `<h3 style="margin:8px 0 0">${KIND[k]}</h3>` + RT().filter(v => v.kind === k).map(v => rtCard('r_' + v.id)).join('')).join('');
 }
 document.addEventListener('click', e => { const o = e.target.closest('[data-rt]'); if (o) location.hash = '#r-' + o.dataset.rt.slice(2); });
-$('rDone').onclick = () => { rtMark(curRoutine, !rtDone(curRoutine)); renderAll(); if (rtDone(curRoutine)) toast('기록했어요. 내일도 조금씩!'); };
+$('rDone').onclick = () => {
+  const ok = rtDone(curRoutine), tb = S.days[today()]?.rtb?.[curRoutine];
+  if (ok && (!tb || tb === M.bpm)) { rtMark(curRoutine, false); toast('체크를 취소했어요'); }
+  else { rtMark(curRoutine, true, M.bpm); toast(`${M.bpm} BPM으로 기록했어요. 내일도 조금씩!`); }
+  renderAll();
+};
 
 const CHECKS = ['박자가 메트로놈과 어긋나지 않는다','틀린 음·잡음 없이 깨끗하다','악보를 거의 안 보고 칠 수 있다','손에 무리한 힘이 들어가지 않는다'];
 function renderMaster(id){
@@ -971,7 +990,7 @@ function toast(msg, undo){
 
 /* ================= 메트로놈 ================= */
 const M = { ctx:null, gain:null, on:false, bpm:60, beat:0, bar:0, next:0, timer:0, q:[], wake:null, touched:false };
-function setBpm(v){ M.bpm = clamp(Math.round(v), 30, 300); M.beat = 0; M.bar = 0; $('bpm').textContent = M.bpm; }
+function setBpm(v){ M.bpm = clamp(Math.round(v), 30, 300); M.beat = 0; M.bar = 0; $('bpm').textContent = M.bpm; rtBtn(); }
 const nudge = d => () => { setBpm(M.bpm + d); M.touched = true; if (M.on) M.next = M.ctx.currentTime + 0.05; renderTask(); };
 $('m5').onclick = nudge(-5); $('p5').onclick = nudge(5);
 function fillMet(){ $('bars').value = S.settings.bars; $('beatsN').value = S.settings.beats; $('vol').value = S.settings.vol; $('auto').checked = !!S.settings.auto; drawBeats(); }
@@ -1041,7 +1060,7 @@ function route(){
   if (authKnown && !user) v = 'login';
   const nt = v==='task' ? tid(+m[1], m[2]) : '';
   const nr = v==='routine' ? 'r_' + rm[1] : '';
-  if (nt !== curTask || nr !== curRoutine) { stop(); $('aud').pause(); M.touched = false; curTask = nt; curRoutine = nr; shownAud = ''; if (nt) { S.settings.lastTask = nt; push('settings'); } if (nr && rtById(nr)) setBpm(rtById(nr).bpm[0]); }
+  if (nt !== curTask || nr !== curRoutine) { stop(); $('aud').pause(); M.touched = false; curTask = nt; curRoutine = nr; shownAud = ''; if (nt) { S.settings.lastTask = nt; push('settings'); } if (nr && rtById(nr)) setBpm(rtLast(nr)?.bpm || rtById(nr).bpm[0]); }
   for (const n of ['login','today','days','growth','task','routine']) $('v-'+n).hidden = n!==v;
   for (const n of ['today','days','growth']) $('n-'+n).classList.toggle('on', n===v);
   const pr = v==='task' || v==='routine';
