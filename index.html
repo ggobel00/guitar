@@ -163,7 +163,7 @@ dialog::backdrop{background:#000a}
   </div>
   <div class="card">
     <div class="row sp"><h2 style="margin:0">매일 기본기</h2><span class="pill" id="rtStreak"></span></div>
-    <p class="mute" style="margin:6px 0 10px">크로매틱 하나, 펜타토닉 하나가 매일 바뀌어요. 조금이라도 하면 ✓ (메트로놈 1분 이상이면 자동).</p>
+    <p class="mute" style="margin:6px 0 10px">크로매틱 하나, 펜타토닉 하나가 매일 바뀌어요. 연습했으면 직접 ✓ 체크하세요.</p>
     <div class="stack" id="rtToday"></div>
   </div>
   <div class="card">
@@ -785,7 +785,7 @@ function renderRoutine(){
   $('rDone').textContent = ok ? '오늘 했어요 ✓ (취소하려면 누르기)' : '오늘 이 연습 했어요';
   $('rDone').className = ok ? '' : 'pri';
   const sec = S.days[today()]?.time?.[curRoutine] || 0;
-  $('rNote').textContent = `오늘 ${Math.round(sec/60)}분 · 메트로놈을 켜고 1분 넘게 하면 자동으로 ✓ 돼요. 편한 BPM에서 시작해 소리가 깨끗하면 5씩 올리세요.`;
+  $('rNote').textContent = `조금이라도 연습했으면 위 버튼으로 체크하세요. 편한 BPM에서 시작해 소리가 깨끗하면 5씩 올리세요.`;
   const today2 = rtToday();
   $('rList').innerHTML = ['chromatic','penta'].map(k => `<h3 style="margin:8px 0 0">${KIND[k]}</h3>` + RT().filter(v => v.kind === k).map(v => rtCard('r_' + v.id)).join('')).join('');
 }
@@ -853,7 +853,6 @@ function tickTime(){
     const time = { ...(d.time||{}) }; time[tickTask] = Math.round((time[tickTask]||0) + sec);
     S.days[k] = { ...d, time };
   }
-  if (tickTask && tickTask.startsWith('r_') && (S.days[today()]?.time?.[tickTask] || 0) >= 60 && !rtDone(tickTask)) { rtMark(tickTask, true); toast('1분 넘게 연습해서 오늘 기본기 ✓'); }
   tickAt = playing ? now : 0; tickTask = playing ? (curTask || curRoutine) : '';
 }
 setInterval(() => { if (tickAt) tickTime(); }, 15000);
