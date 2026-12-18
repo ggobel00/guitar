@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>기타 연습 노트</title>
+<meta name="theme-color" content="#d7372b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f1ee,#120b0a);--card:light-dark(#fff,#1f1615);--ink:light-dark(#1a1412,#f5eeea);--mute:light-dark(#6d625d,#ad9f99);
+--red:#d7372b;--blue:light-dark(#2453c9,#7d9cff);--acc:#ffc928;--ok:light-dark(#1d7a4c,#4cc98a);--line:light-dark(#e6dfda,#3a2c2a);
+--h0:light-dark(#ece6e2,#2b201e);--h1:light-dark(#f6b9b2,#5c2420);--h2:light-dark(#ec7a6f,#91332b);--h3:#d7372b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Noto Sans KR",sans-serif;overflow-x:clip;padding-bottom:96px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 14px;background:var(--h0);font-weight:700}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,textarea,select{font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:44px}
+header{background:var(--red);color:#fff;padding:calc(16px + env(safe-area-inset-top)) 16px 50px;display:flex;gap:10px;align-items:flex-start}
+header h1{margin:0;font-size:28px;line-height:1.05;font-weight:800}
+header p{margin:6px 0 0;opacity:.85;font-size:13px}
+header button{background:#fff3;color:#fff;flex:none}
+main{max-width:680px;margin:-34px auto 0;padding:0 12px}
+section{display:grid;gap:12px}
+.card{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 1px 3px #0002}
+h2{font-size:18px;margin:0 0 10px}
+h3{font-size:16px;margin:0}
+.mute{color:var(--mute);font-size:14px}
+[hidden]{display:none!important}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp{justify-content:space-between}
+.pri{background:var(--red);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+.full{grid-column:1/-1}
+.pill{font-size:13px;padding:3px 10px;border-radius:99px;background:var(--h0);white-space:nowrap;font-weight:700}
+.pill.ok{background:var(--ok);color:#fff}.pill.go{background:var(--acc);color:#1a1412}
+.daybar{display:flex;align-items:center;gap:8px}
+.daybar .n{flex:1;text-align:center}
+.daybar .n b{font-size:40px;line-height:1;display:block}
+.tcard{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;width:100%;text-align:start;background:var(--bg);padding:14px;border-radius:14px;font-weight:500;min-height:72px}
+.tcard .k{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800}
+.tcard .k.m{background:var(--red)}.tcard .k.b{background:var(--blue)}
+.tcard .t{font-weight:800}
+.stack{display:grid;gap:8px}
+.days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.days button{padding:6px 0;min-height:64px;display:grid;gap:4px;justify-items:center;background:var(--bg)}
+.days button.cur{outline:2px solid var(--ink)}
+.days button.none b{opacity:.45}
+.days .dd{display:flex;gap:4px}
+.days .dd i{width:14px;height:14px;border-radius:4px;background:var(--h0);border:1px solid var(--line)}
+.st1{background:var(--h1)!important}.st2{background:var(--acc)!important}.st3{background:var(--ok)!important;border-color:var(--ok)!important}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block;vertical-align:-1px;margin-inline-end:4px;background:var(--h0);border:1px solid var(--line)}
+.audio{display:grid;gap:8px}
+.audio audio{width:100%}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button{min-height:38px;font-size:14px;padding:0 10px}
+.seg button.on{background:var(--ink);color:var(--card)}
+.track{position:relative;height:14px;background:var(--h0);border-radius:8px;margin:12px 0 4px}
+.track i{position:absolute;inset:0 auto 0 0;background:var(--red);border-radius:8px}
+.track b{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink)}
+.tl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);gap:6px}
+.plan{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.plan li button{width:100%;display:grid;grid-template-columns:4em 1fr auto;gap:10px;align-items:center;text-align:start;background:var(--bg);border:2px solid transparent;padding:8px 12px;font-weight:500}
+.plan li button.sel{border-color:var(--red)}
+.plan .b{font-weight:800;font-size:20px}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--h0);border:1px solid var(--line)}
+.dots i.y{background:var(--ok);border-color:var(--ok)}.dots i.n{background:var(--h2);border-color:var(--h2)}
+.theory p{margin:0 0 8px}.theory ul{margin:0 0 10px;padding-inline-start:20px}.theory li{margin:4px 0}
+.chk{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;padding:5px 0}
+.chk input{width:22px;height:22px;min-height:0;flex:none}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;font-size:15px}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:22px 14px;text-align:center;display:grid;gap:10px;justify-items:center}
+.pbar{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));z-index:6;box-shadow:0 -4px 16px #0002}
+.pbar .in{max-width:680px;margin:0 auto;display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:center}
+.pbar .bp{display:flex;align-items:center;gap:4px}
+.pbar .bp button{width:40px;padding:0}
+.pbar .num{text-align:center;line-height:1}
+.pbar .num b{font-size:30px;display:block}
+.pbar .num span{font-size:12px;color:var(--mute)}
+.pbar .beats{display:flex;gap:4px;justify-content:center;margin-top:3px}
+.pbar .beats i{width:9px;height:9px;border-radius:50%;background:var(--h0)}
+.pbar .beats i.on{background:var(--red)}.pbar .beats i.on.a{background:var(--acc)}
+.pbar .go{width:52px;padding:0;font-size:20px}
+.pbar .go.stop{background:var(--ink);color:var(--card)}
+.pbar .yes,.pbar .no{min-height:52px;width:56px;padding:0;font-size:20px}
+.yes{background:var(--ok);color:#fff}.no{background:var(--h1)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.stats b{display:block;font-size:24px;line-height:1.1}
+.stats span{font-size:13px;color:var(--mute)}
+.chart{width:100%;height:200px;display:block}
+.wk{display:flex;align-items:flex-end;gap:4px;height:120px}
+.wk div{flex:1;display:grid;align-content:end;gap:2px;text-align:center;font-size:12px;color:var(--mute);height:100%}
+.wk i{display:block;background:var(--red);border-radius:4px 4px 0 0;min-height:2px}
+.cal{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:3px;overflow-x:auto;padding-bottom:4px}
+.cal button{min-height:0;aspect-ratio:1;padding:0;border-radius:4px;background:var(--h0);min-width:16px}
+.cal .l1{background:var(--h1)}.cal .l2{background:var(--h2)}.cal .l3{background:var(--h3)}
+.cal .t{outline:2px solid var(--ink)}.cal .f{visibility:hidden}.cal .s{outline:3px solid var(--acc)}
+.hist{list-style:none;margin:0;padding:0}
+.hist>li{padding:10px 0;border-top:1px solid var(--line)}
+.hist>li:first-child{border:0}
+nav{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:8px 12px calc(8px + env(safe-area-inset-bottom));gap:8px;z-index:5}
+nav a{flex:1;text-align:center;padding:12px 4px;border-radius:12px;color:var(--mute);text-decoration:none;font-weight:700}
+nav a.on{background:var(--red);color:#fff}
+dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);width:min(94vw,520px);padding:18px;max-height:92vh}
+dialog::backdrop{background:#000a}
+.toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;z-index:9;font-size:15px;width:max-content;max-width:92vw}
+.toast button{min-height:32px;background:transparent;color:var(--acc);padding:0 4px}
+.lib{list-style:none;margin:8px 0 0;padding:0}
+.lib li{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.lib li:first-child{border:0}.lib li b{overflow-wrap:anywhere;font-weight:700;font-size:15px}
+.lib button{width:44px;padding:0}
+.sheet{background:#fff;color:#000;border-radius:12px;overflow:hidden;min-height:20px;margin-bottom:8px}
+.sheetIn{width:720px;transform-origin:0 0}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:r .8s linear infinite;vertical-align:-3px}
+@keyframes r{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <button id="back" hidden aria-label="뒤로">←</button>
+  <div style="flex:1">
+    <h1 id="hTitle">기타 연습 노트</h1>
+    <p id="sync">불러오는 중…</p>
+  </div>
+</header>
+
+<main>
+<!-- ================= 로그인 ================= -->
+<section id="v-login" hidden>
+  <div class="card">
+    <h2>로그인</h2>
+    <p class="mute" style="margin:0 0 10px">이메일을 넣으면 로그인 링크를 보내 드려요. 메일의 링크를 누르면 끝이에요. 한 번 로그인하면 이 기기에서는 계속 유지돼요.</p>
+    <form id="loginForm" class="stack">
+      <input id="email" type="email" autocomplete="email" required placeholder="이메일 주소" aria-label="이메일">
+      <button class="pri" id="loginBtn">로그인 링크 받기</button>
+    </form>
+    <p class="mute" id="loginMsg" style="margin:10px 0 0"></p>
+  </div>
+</section>
+
+<!-- ================= 오늘 ================= -->
+<section id="v-today" hidden>
+  <div class="card">
+    <div class="daybar">
+      <button id="dPrev" aria-label="이전 일차">◀</button>
+      <div class="n"><span class="mute">지금 진도</span><b id="dNum">1일차</b></div>
+      <button id="dNext" aria-label="다음 일차">▶</button>
+    </div>
+    <p class="mute" id="dayNote" style="margin:10px 0 0"></p>
+  </div>
+  <div class="card">
+    <div class="row sp"><h2 style="margin:0">오늘의 숙제</h2><span class="pill" id="hwPill"></span></div>
+    <div class="stack" id="todayPair" style="margin-top:12px"></div>
+    <p class="mute" style="margin:8px 0 0">숙제 = 과제마다 계획한 단계(BPM)별 성공 횟수 채우기. 매일 새로 시작해요.</p>
+  </div>
+  <div class="card">
+    <h2>오늘 한 연습</h2>
+    <div class="stats">
+      <div><b id="tReps">0</b><span>반복</span></div>
+      <div><b id="tOk">0%</b><span>성공률</span></div>
+      <div><b id="tMin">0분</b><span>연습 시간</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 30일 ================= -->
+<section id="v-days" hidden>
+  <div class="card">
+    <h2>30일 진도</h2>
+    <div class="days" id="days"></div>
+    <p class="mute" style="margin:-4px 0 8px">칸 색은 마스터 진행 상황이에요 (숙제와 별개로 쌓여요).</p>
+    <div class="legend"><span><i></i>시작 전</span><span><i class="st1"></i>연습 중</span><span><i class="st2"></i>통과 BPM 도달</span><span><i class="st3"></i>마스터</span></div>
+    <p class="mute" style="margin:8px 0 0">일차마다 왼쪽 칸이 근육, 오른쪽 칸이 두뇌 트레이닝이에요. 흐린 숫자는 아직 악보가 안 들어온 일차예요.</p>
+  </div>
+  <details class="card" id="audBox">
+    <summary style="font-size:18px">오디오 올리기 <span class="mute" id="libCount" style="margin-inline-start:8px"></span></summary>
+    <p class="mute" style="margin:0 0 10px">교재 CD 파일을 여러 개 한꺼번에 고르세요. 파일 이름의 숫자(19.mp3 → 트랙 19)로 과제에 자동 연결되고, 내 계정에 저장돼서 어느 기기에서나 들을 수 있어요.</p>
+    <button class="pri" id="bulkAud">오디오 파일 고르기</button>
+    <p class="mute" id="audState" style="margin:8px 0 0"></p>
+    <ul class="lib" id="lib"></ul>
+  </details>
+  <input type="file" id="fBulkAud" accept="audio/*,.mp3,.m4a,.wav,.ogg" multiple hidden>
+  <div class="card">
+    <details>
+      <summary>계정 · 백업</summary>
+      <p class="mute" id="who" style="margin:0 0 8px"></p>
+      <div class="row"><button id="copy">기록 복사</button><button id="imp">가져오기</button><button id="logout">로그아웃</button></div>
+      <textarea id="impTxt" rows="3" style="margin-top:8px" placeholder="백업 텍스트 붙여 넣기" aria-label="백업 텍스트"></textarea>
+    </details>
+  </div>
+</section>
+
+<!-- ================= 성장 ================= -->
+<section id="v-growth" hidden>
+  <div class="card">
+    <div class="stats">
+      <div><b id="gMaster">0/60</b><span>마스터한 과제</span></div>
+      <div><b id="gStreak">0</b><span>연속 연습일</span></div>
+      <div><b id="gHours">0분</b><span>누적 연습</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>과제별 BPM 성장</h2>
+    <select id="gTask" aria-label="과제 선택"></select>
+    <svg class="chart" id="chart" style="margin-top:10px"></svg>
+    <p class="mute" id="chartNote" style="margin:4px 0 0"></p>
+  </div>
+  <div class="card">
+    <h2>주간 반복 수 (최근 8주)</h2>
+    <div class="wk" id="weeks"></div>
+  </div>
+  <div class="card">
+    <h2>연습한 날</h2>
+    <div class="cal" id="cal"></div>
+    <p class="mute" style="margin:8px 0 0">칸을 누르면 그날 기록만 봅니다.</p>
+  </div>
+  <div class="card">
+    <div class="row sp"><h2 id="histTitle" style="margin:0">날짜별 기록</h2><button id="histAll" hidden>전체</button></div>
+    <ul class="hist" id="hist" style="margin-top:8px"></ul>
+    <p class="mute" id="histEmpty">아직 기록이 없어요.</p>
+  </div>
+</section>
+
+<!-- ================= 과제 화면 ================= -->
+<section id="v-task" hidden>
+  <div class="row" style="background:var(--card);border-radius:18px;padding:10px;box-shadow:0 1px 3px #0002">
+    <div class="seg" id="slotSeg" style="flex:1">
+      <button data-s="m">근육 트레이닝</button><button data-s="b">두뇌 트레이닝</button>
+    </div>
+    <span class="pill" id="tStatus"></span>
+  </div>
+
+  <div class="card theory">
+    <div class="mute" id="tDay"></div>
+    <h2 id="tName" style="font-size:22px;margin:0 0 8px"></h2>
+    <div id="theory"></div>
+  </div>
+
+  <div class="card">
+    <div id="sheet" class="sheet"></div>
+    <p class="mute" id="sheetState" style="margin:0"></p>
+  </div>
+
+  <div class="card audio">
+    <audio id="aud" controls preload="metadata" hidden></audio>
+    <div class="seg" id="rate" hidden>
+      <span class="mute" style="align-self:center">배속</span>
+      <button data-r="0.5">0.5</button><button data-r="0.6">0.6</button><button data-r="0.75">0.75</button><button data-r="0.9">0.9</button><button data-r="1">1.0</button>
+      <button id="loop" aria-pressed="false" style="margin-inline-start:auto">🔁 반복</button>
+    </div>
+    <p class="mute" id="audEmpty" style="margin:0"></p>
+  </div>
+
+  <div class="card">
+    <div class="row sp"><h2 style="margin:0">오늘의 숙제 <span class="pill" id="hwBadge" style="vertical-align:3px"></span></h2><button id="editBtn">설정</button></div>
+    <div id="bpmArea">
+      <div class="track"><i id="tBar"></i><b id="tMinMark"></b></div>
+      <div class="tl"><span id="tFrom"></span><span id="tBest"></span><span id="tTo"></span></div>
+      <ul class="plan" id="plan" style="margin-top:12px"></ul>
+      <p class="mute" id="planNote" style="margin:8px 0 0"></p>
+      <details style="margin-top:4px">
+        <summary>메트로놈 설정</summary>
+        <div class="grid">
+          <label class="chk full"><input type="checkbox" id="auto"> 단계별 자동 상승 (계획 BPM 순서대로)</label>
+          <label>단계당 마디 수<input id="bars" type="number" inputmode="numeric" min="1" max="64"></label>
+          <label>한 마디 박자 수<input id="beatsN" type="number" inputmode="numeric" min="1" max="12"></label>
+          <label class="full">소리 크기<input id="vol" type="range" min="0" max="100"></label>
+        </div>
+      </details>
+    </div>
+    <div id="noBpm" class="drop" hidden style="margin-top:12px">
+      <b>권장 BPM이 없어요</b>
+      <span class="mute">교재 사진을 Claude에게 보내면 채워져요. 직접 넣어도 됩니다.</span>
+      <button class="pri" id="setBpmBtn">BPM 직접 입력</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>마스터 점검 <span class="mute" style="font-weight:500">· 이 과제를 완전히 익혔는지</span></h2>
+    <div id="masterBox"></div>
+  </div>
+</section>
+</main>
+
+<nav id="nav" hidden>
+  <a href="#today" id="n-today" class="on">오늘</a>
+  <a href="#days" id="n-days">30일</a>
+  <a href="#growth" id="n-growth">성장</a>
+</nav>
+
+<div class="pbar" id="pbar" hidden>
+  <div class="in">
+    <div class="bp">
+      <button id="m5" aria-label="5 내리기">−</button>
+      <div class="num"><b id="bpm">60</b><span>BPM</span><div class="beats" id="beats"></div></div>
+      <button id="p5" aria-label="5 올리기">+</button>
+    </div>
+    <button class="go pri" id="go" aria-label="메트로놈 시작">▶</button>
+    <button class="yes" id="ok" aria-label="성공 기록">✓</button>
+    <button class="no" id="ng" aria-label="실수 기록">✗</button>
+  </div>
+</div>
+
+<dialog id="dlg">
+  <form id="tForm" method="dialog">
+    <h2 id="dTitle">과제 설정</h2>
+    <div class="grid">
+      <label class="full">과제 이름<input id="fName" placeholder="예: 얼터네이트 피킹 기초"></label>
+      <label>통과 BPM (권장 최저)<input id="fMin" type="number" inputmode="numeric" min="30" max="300" value="100"></label>
+      <label>권장 최고 BPM<input id="fMax" type="number" inputmode="numeric" min="30" max="300" value="120"></label>
+      <label>처음 시작 BPM<input id="fStart" type="number" inputmode="numeric" min="30" max="300" value="70"></label>
+      <label>단계 간격 BPM<input id="fStep" type="number" inputmode="numeric" min="1" max="30" value="5"></label>
+      <label>단계마다 반복 횟수<input id="fReps" type="number" inputmode="numeric" min="1" max="30" value="5"></label>
+      <label>하루 단계 수<input id="fStages" type="number" inputmode="numeric" min="1" max="8" value="3"></label>
+      <label class="full">메모<input id="fNote" placeholder="주의할 점, 운지 등"></label>
+    </div>
+    <div class="row sp" style="margin-top:14px">
+      <button type="button" id="fReset" style="color:var(--red)">교재 값으로 되돌리기</button>
+      <span class="row"><button type="button" id="fCancel">취소</button><button class="pri">저장</button></span>
+    </div>
+  </form>
+</dialog>
+
+<script type="module">
+/* ================= 설정값 (공개돼도 되는 값) ================= */
+const SB_URL = 'https://jertobbhgvqlxesvkxat.supabase.co';
+const SB_KEY = 'sb_publishable_WMjylJqCtAr-qrH5KRyvRg_j4bcYkft';
+const SB_LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,'0');
+const key = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y,m-1,d); };
+const W = ['일','월','화','수','목','금','토'];
+const fmt = k => { const d = parse(k); return (d.getMonth()+1)+'/'+d.getDate()+' ('+W[d.getDay()]+')'; };
+const isDay = k => /^\d{4}-\d{2}-\d{2}$/.test(k);
+const isTask = k => /^t_d\d+_[mb]$/.test(k);
+const today = () => key(new Date());
+const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SLOT = { m:'근육 트레이닝', b:'두뇌 트레이닝' };
+const tid = (d,s) => 't_d'+d+'_'+s;
+const slotOf = id => { const m = /^t_d(\d+)_([mb])$/.exec(id); return m ? { day:+m[1], s:m[2] } : null; };
+const ALL = []; for (let d=1; d<=30; d++) ALL.push(tid(d,'m'), tid(d,'b'));
+const PASS = 3; // 하루에 같은 BPM에서 성공 3회 = 그 BPM 통과
+const DEF = { name:'', min:0, max:0, start:0, step:5, reps:5, stages:3, note:'', checks:[], mastered:'', theory:null, score:null, track:0 };
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+/* ================= 교재 내용 (저장소의 data/tasks.json) ================= */
+let CONTENT = {};
+try { CONTENT = JSON.parse(localStorage.getItem('guitar-content') || '{}'); } catch(e) {}
+// 교재 내용은 암호화돼 있고, 키는 승인된(로그인한) 사람만 Supabase에서 받을 수 있음
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function loadContent(){
+  try {
+    const { data, error } = await sb.from('app_secret').select('content_key').eq('id', 1).maybeSingle();
+    if (error || !data) return;
+    const r = await fetch('data/content.json', { cache:'no-cache' }); if (!r.ok) return;
+    const enc = await r.json();
+    const k = await crypto.subtle.importKey('raw', b64(data.content_key), 'AES-GCM', false, ['decrypt']);
+    const pt = await crypto.subtle.decrypt({ name:'AES-GCM', iv:b64(enc.iv) }, k, b64(enc.ct));
+    CONTENT = JSON.parse(new TextDecoder().decode(pt));
+    try { localStorage.setItem('guitar-content', JSON.stringify(CONTENT)); } catch(e) {}
+  } catch(e) { console.warn('content', e); }
+}
+
+/* ================= 내 기록 (Supabase + 이 기기 사본) ================= */
+const LS = 'guitar-pwa-v1';
+let S = { tasks:{}, days:{}, settings:{ curDay:0, dayDate:'', bars:4, beats:4, vol:80, auto:false }, dirty:[] };
+const META = ['settings'];
+const OWNER = 'ggobel00@gmail.com';
+let LIB = { tracks:[] };
+try { LIB = JSON.parse(localStorage.getItem('guitar-lib')) || LIB; } catch(e) {}
+const isOwner = () => user?.email === OWNER;
+try { const o = JSON.parse(localStorage.getItem(LS)); if (o) { S.tasks=o.tasks||{}; S.days=o.days||{}; Object.assign(S.settings,o.settings||{}); S.dirty=o.dirty||[]; } } catch(e) {}
+const saveLocal = () => { try { localStorage.setItem(LS, JSON.stringify(S)); } catch(e) {} };
+const setSync = t => $('sync').textContent = t;
+const valOf = id => META.includes(id) ? S[id] : isTask(id) ? S.tasks[id] : S.days[id];
+
+let sb = null, user = null, authKnown = false;
+const busy = {};
+async function push(id){
+  if (!S.dirty.includes(id)) S.dirty.push(id);
+  saveLocal();
+  if (!sb || !user || busy[id]) return;
+  busy[id] = true;
+  try {
+    while (S.dirty.includes(id)) {
+      S.dirty = S.dirty.filter(x => x!==id);
+      const v = valOf(id);
+      const { error } = v ? await sb.from('docs').upsert({ user_id:user.id, key:id, value:v, updated_at:new Date().toISOString() }) : await sb.from('docs').delete().eq('key', id);
+      if (error) throw error;
+    }
+    saveLocal(); setSync('저장됨 · 모든 기기에서 같은 기록');
+  } catch(e) { if (!S.dirty.includes(id)) S.dirty.push(id); saveLocal(); setSync('인터넷 연결 후 자동 저장돼요 (이 기기에 보관 중)'); }
+  busy[id] = false;
+}
+async function saveLib(){
+  try { localStorage.setItem('guitar-lib', JSON.stringify(LIB)); } catch(e) {}
+  const { error } = await sb.from('shared_docs').upsert({ key:'library', value:LIB, updated_at:new Date().toISOString() });
+  if (error) toast('오디오 목록 저장 실패: ' + error.message);
+}
+// 예전에 내 폴더에 올린 오디오를 공용 폴더로 한 번 옮김
+async function migrateAudio(tracks){
+  const out = [];
+  for (const x of tracks) {
+    const to = 'shared/' + x.path.split('/').pop();
+    const { error } = await sb.storage.from('audio').copy(x.path, to);
+    if (!error || /exists/i.test(error.message||'')) out.push({ ...x, path:to });
+  }
+  if (out.length) { LIB = { tracks:out }; await saveLib(); }
+}
+async function pull(){
+  if (!sb || !user) return;
+  const { data, error } = await sb.from('docs').select('key,value');
+  if (error) { setSync('불러오기 실패 — 이 기기 사본으로 보여요'); return; }
+  const tasks = {}, days = {}, meta = {};
+  for (const r of data) { if (META.includes(r.key) || r.key === 'library') meta[r.key] = r.value; else if (isTask(r.key)) tasks[r.key] = r.value; else if (isDay(r.key)) days[r.key] = r.value; }
+  const pend = S.dirty.slice();
+  for (const id of pend) { const box = isTask(id) ? tasks : isDay(id) ? days : null; if (box) { const v = valOf(id); if (v) box[id] = v; else delete box[id]; } }
+  S.tasks = tasks; S.days = days;
+  if (meta.settings && !pend.includes('settings')) Object.assign(S.settings, meta.settings);
+  const sd = await sb.from('shared_docs').select('key,value');
+  if (!sd.error) { const lib = sd.data.find(x => x.key === 'library'); LIB = lib?.value?.tracks ? lib.value : { tracks:[] }; try { localStorage.setItem('guitar-lib', JSON.stringify(LIB)); } catch(e) {} }
+  if (isOwner() && !LIB.tracks.length && meta.library?.tracks?.length) await migrateAudio(meta.library.tracks);
+  saveLocal(); autoDay(); renderAll();
+  setSync('저장됨 · 모든 기기에서 같은 기록');
+  pend.forEach(push);
+}
+
+/* ================= 오디오 파일 캐시 (이 기기) ================= */
+const IDB = (() => { let p; return () => p ||= new Promise((res, rej) => { const r = indexedDB.open('guitar-audio', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); })();
+async function idbPut(k, blob){ const d = await IDB(); return new Promise((res, rej) => { const tx = d.transaction('f','readwrite'); tx.objectStore('f').put(blob, k); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); }
+async function idbGet(k){ const d = await IDB(); return new Promise((res, rej) => { const r = d.transaction('f').objectStore('f').get(k); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function idbDel(k){ try { const d = await IDB(); d.transaction('f','readwrite').objectStore('f').delete(k); } catch(e) {} }
+const urlCache = {};
+async function audioUrl(x){
+  if (urlCache[x.path]) return urlCache[x.path];
+  try { const b = await idbGet(x.path); if (b) return urlCache[x.path] = URL.createObjectURL(b); } catch(e) {}
+  if (!sb) return '';
+  const { data, error } = await sb.storage.from('audio').download(x.path);
+  if (error || !data) return '';
+  idbPut(x.path, data).catch(() => {});
+  return urlCache[x.path] = URL.createObjectURL(data);
+}
+
+/* ================= 계산 ================= */
+const task = id => ({ ...DEF, ...(CONTENT[id]||{}), ...(S.tasks[id]||{}) });
+const hasBpm = t => t.min > 0;
+const hasContent = id => !!CONTENT[id];
+function reps(id){
+  const out = [];
+  for (const [k,d] of Object.entries(S.days)) for (const r of (d.log||[])) if (r.t===id) out.push({ date:k, bpm:r.b, ok:r.ok });
+  return out;
+}
+function best(id, before){
+  const by = {};
+  for (const r of reps(id)) if (r.ok && (!before || r.date < before)) { const k = r.date+'|'+r.bpm; by[k] = (by[k]||0)+1; }
+  let b = 0;
+  for (const [k,n] of Object.entries(by)) if (n >= PASS) b = Math.max(b, +k.split('|')[1]);
+  return b;
+}
+function plan(id, date){
+  const t = task(id); if (!hasBpm(t)) return [];
+  const b = best(id, date || today()), start = t.start || Math.max(40, t.min - 30);
+  const base = b ? Math.min(b, t.min) : start;
+  const cap = b >= t.min ? t.max : t.min, out = [];
+  for (let i=0; i<t.stages; i++) { const v = Math.min(base + t.step*i, cap); if (!out.includes(v)) out.push(v); }
+  if (b >= t.min && !out.includes(t.max)) out.push(t.max);
+  return out;
+}
+const todayLog = id => (S.days[today()]?.log||[]).filter(r => r.t===id);
+function status(id){
+  const t = task(id);
+  if (t.mastered) return 3;
+  if (hasBpm(t) && best(id) >= t.min) return 2;
+  return reps(id).length ? 1 : 0;
+}
+const ST = ['시작 전','연습 중','통과 BPM 도달','마스터'];
+// 숙제: 그날 계획의 모든 단계(BPM)에서 성공 횟수(reps)를 채우면 완료
+function hw(id, date){
+  date = date || today();
+  const t = task(id), log = (S.days[date]?.log||[]).filter(r => r.t===id);
+  if (!hasBpm(t)) return { done: log.some(r => r.ok), n: log.some(r => r.ok) ? 1 : 0, total: 1 };
+  const p = plan(id, date), n = p.filter(v => log.filter(r => r.b===v && r.ok).length >= t.reps).length;
+  return { done: n === p.length, n, total: p.length };
+}
+// 오늘 숙제 목록: 지금 일차 두 과제 + 마스터 못 한 이전 과제 최대 2개(오래된 것부터)
+function homework(){
+  const d = clamp(S.settings.curDay||1, 1, 30), rev = [];
+  for (let i=1; i<d && rev.length<2; i++) for (const s of ['m','b']) { const id = tid(i,s), st = status(id); if (st > 0 && st < 3 && rev.length < 2) rev.push(id); }
+  return { main:[tid(d,'m'), tid(d,'b')], rev };
+}
+const audioOf = t => t.track ? LIB.tracks.find(x => x.n === t.track) || null : null;
+function autoDay(){
+  const t = today(), st = S.settings;
+  if (!st.curDay) { if (!Object.keys(CONTENT).length) return; const ds = Object.keys(CONTENT).map(k => slotOf(k)?.day || 0); st.curDay = Math.max(1, ...ds); }
+  if (!st.dayDate) { st.dayDate = t; push('settings'); return; }
+  if (st.dayDate >= t) return;
+  const d = st.curDay || 1;
+  const done = ['m','b'].every(s => hw(tid(d,s), st.dayDate).done);
+  if (done && d < 30) { st.curDay = d + 1; st.autoMoved = t; }
+  st.dayDate = t; push('settings');
+}
+const lastPlayed = id => reps(id).reduce((a,r) => r.date > a ? r.date : a, '');
+const daysAgo = k => k ? Math.round((parse(today()) - parse(k)) / 864e5) : 999;
+
+/* ================= 렌더: 오늘 ================= */
+function tcard(id, isRev){
+  const sl = slotOf(id), t = task(id), st = status(id), b = best(id), h = hw(id);
+  const sub = !hasContent(id) && !hasBpm(t) ? '교재 내용 아직 없음' : (hasBpm(t) ? `목표 ${t.min}${t.max>t.min?'~'+t.max:''} · 통과 ${b||'-'} BPM` : 'BPM 미설정') + (t.score ? ' · 악보' : '') + (audioOf(t) ? ' · 오디오' : '');
+  return `<button class="tcard" data-open="${id}"><span class="k ${sl.s}">${sl.s==='m'?'근':'두'}</span>
+    <span><span class="mute">${isRev ? '복습 · ' : ''}${sl.day}일차 · ${SLOT[sl.s]}</span><br><span class="t">${esc(t.name || '이름 없음')}</span><br><span class="mute">${sub} · 마스터: ${ST[st]}</span></span>
+    <span class="pill ${h.done ? 'ok' : h.n ? 'go' : ''}">${h.done ? '숙제 ✓' : `숙제 ${h.n}/${h.total}`}</span></button>`;
+}
+function renderToday(){
+  const d = clamp(S.settings.curDay||1, 1, 30);
+  $('dNum').textContent = d + '일차';
+  const H = homework(), all = [...H.main, ...H.rev], nDone = all.filter(id => hw(id).done).length;
+  $('todayPair').innerHTML = H.main.map(id => tcard(id)).join('') + H.rev.map(id => tcard(id, true)).join('');
+  $('hwPill').textContent = `${nDone}/${all.length} 완료`; $('hwPill').className = 'pill ' + (nDone === all.length ? 'ok' : nDone ? 'go' : '');
+  const mainDone = H.main.every(id => hw(id).done);
+  $('dayNote').textContent = S.settings.autoMoved === today() ? `어제 ${d-1}일차 숙제를 마쳐서 오늘은 ${d}일차예요. 마스터 못 한 과제는 복습으로 숙제에 들어가요.`
+    : mainDone ? `오늘 ${d}일차 숙제 완료! 내일 ${Math.min(30,d+1)}일차로 넘어가요.` : `${d}일차 두 과제의 숙제를 마치면 다음 날 다음 일차로 넘어가요.`;
+  const tl = S.days[today()]?.log || [], ok = tl.filter(r => r.ok).length;
+  $('tReps').textContent = tl.length;
+  $('tOk').textContent = tl.length ? Math.round(ok/tl.length*100)+'%' : '-';
+  $('tMin').textContent = Math.round((Object.values(S.days[today()]?.time||{}).reduce((a,b)=>a+b,0))/60) + '분';
+}
+
+/* ================= 렌더: 30일 ================= */
+function renderDays(){
+  let h = '';
+  for (let d=1; d<=30; d++) h += `<button data-day="${d}" class="${d===(S.settings.curDay||1)?'cur':''} ${hasContent(tid(d,'m'))||hasContent(tid(d,'b'))?'':'none'}"><b>${d}</b><span class="dd"><i class="st${status(tid(d,'m'))}"></i><i class="st${status(tid(d,'b'))}"></i></span></button>`;
+  $('days').innerHTML = h;
+}
+
+/* ================= 렌더: 성장 ================= */
+let histDay = '', chartId = '';
+function renderGrowth(){
+  $('gMaster').textContent = ALL.filter(k => task(k).mastered).length + '/60';
+  const cnt = k => (S.days[k]?.log||[]).length;
+  let streak = 0; const c = new Date();
+  if (!cnt(key(c))) c.setDate(c.getDate()-1);
+  while (cnt(key(c)) > 0) { streak++; c.setDate(c.getDate()-1); }
+  $('gStreak').textContent = streak;
+  const sec = Object.values(S.days).reduce((a,d) => a + Object.values(d.time||{}).reduce((x,y)=>x+y,0), 0);
+  $('gHours').textContent = sec >= 3600 ? (sec/3600).toFixed(1)+'시간' : Math.round(sec/60)+'분';
+  const practiced = ALL.filter(k => reps(k).length);
+  if (!practiced.includes(chartId)) chartId = practiced.find(k => k===S.settings.lastTask) || practiced[practiced.length-1] || '';
+  $('gTask').innerHTML = practiced.map(k => { const s = slotOf(k); return `<option value="${k}" ${k===chartId?'selected':''}>${s.day}일차 ${s.s==='m'?'근육':'두뇌'} · ${esc(task(k).name)}</option>`; }).join('') || '<option>아직 연습한 과제가 없어요</option>';
+  drawChart();
+  const wk = [], now = new Date(); now.setDate(now.getDate() - now.getDay());
+  for (let i=7; i>=0; i--) {
+    const s = new Date(now); s.setDate(now.getDate() - 7*i); let n = 0;
+    for (let j=0;j<7;j++){ const x = new Date(s); x.setDate(s.getDate()+j); n += cnt(key(x)); }
+    wk.push({ l:(s.getMonth()+1)+'/'+s.getDate(), n });
+  }
+  const mx = Math.max(1, ...wk.map(w => w.n));
+  $('weeks').innerHTML = wk.map(w => `<div><span>${w.n||''}</span><i style="height:${w.n/mx*80}%"></i><span>${w.l}</span></div>`).join('');
+  const t = today(), end = new Date(), start = new Date(); start.setDate(end.getDate() - end.getDay() - 7*15);
+  let h = '';
+  for (let i=0;i<16*7;i++){
+    const x = new Date(start); x.setDate(start.getDate()+i); const k = key(x);
+    if (x > end) { h += '<button class="f" tabindex="-1" aria-hidden="true"></button>'; continue; }
+    const n = cnt(k), lv = !n ? '' : n >= 30 ? 'l3' : n >= 12 ? 'l2' : 'l1';
+    h += `<button data-k="${k}" class="${lv} ${k===t?'t':''} ${k===histDay?'s':''}" aria-label="${fmt(k)} ${n}회"></button>`;
+  }
+  $('cal').innerHTML = h; $('cal').scrollLeft = $('cal').scrollWidth;
+  const ks = Object.keys(S.days).filter(k => isDay(k) && cnt(k) && (!histDay || k===histDay)).sort().reverse();
+  $('histEmpty').hidden = ks.length > 0; $('histAll').hidden = !histDay;
+  $('histTitle').textContent = histDay ? fmt(histDay)+' 기록' : '날짜별 기록';
+  $('hist').innerHTML = ks.slice(0,60).map(k => {
+    const by = {};
+    for (const r of S.days[k].log) { const g = by[r.t] ||= {}; const e = g[r.b] ||= [0,0]; e[r.ok?0:1]++; }
+    const rows = Object.entries(by).map(([id,g]) => {
+      const s = slotOf(id), nm = s ? `${s.day}일차 ${s.s==='m'?'근육':'두뇌'} ${esc(task(id).name)}` : '이전 과제';
+      const mins = Math.round((S.days[k].time?.[id]||0)/60);
+      const parts = Object.keys(g).map(Number).sort((a,b)=>a-b).map(bp => `${bp}: ${g[bp][0]}✓${g[bp][1]?' '+g[bp][1]+'✗':''}`).join(' · ');
+      return `<div style="margin-top:4px"><b>${nm}</b>${mins?` <span class="mute">${mins}분</span>`:''}</div><div class="mute">${parts}</div>`;
+    }).join('');
+    return `<li><div class="row sp"><b>${fmt(k)}</b><span class="mute">${cnt(k)}회</span></div>${rows}</li>`;
+  }).join('');
+}
+function drawChart(){
+  const svg = $('chart'), w = svg.clientWidth || 320, h = 200, P = { l:34, r:10, t:12, b:24 };
+  if (!chartId) { svg.innerHTML = ''; $('chartNote').textContent = '연습을 기록하면 날짜별로 성공한 최고 BPM이 그래프로 쌓여요.'; return; }
+  const t = task(chartId), by = {};
+  for (const r of reps(chartId)) if (r.ok) by[r.date] = Math.max(by[r.date]||0, r.bpm);
+  const pts = Object.entries(by).sort();
+  if (!pts.length) { svg.innerHTML = ''; $('chartNote').textContent = '아직 성공 기록이 없어요.'; return; }
+  const vals = pts.map(p => p[1]).concat(hasBpm(t) ? [t.min, t.max] : []);
+  const lo = Math.floor((Math.min(...vals) - 10)/10)*10, hi = Math.ceil((Math.max(...vals) + 5)/10)*10;
+  const X = i => P.l + (pts.length < 2 ? (w-P.l-P.r)/2 : i/(pts.length-1)*(w-P.l-P.r)), Y = v => P.t + (hi - v)/(hi - lo || 1)*(h-P.t-P.b);
+  let s = '';
+  if (hasBpm(t)) s += `<rect x="${P.l}" y="${Y(t.max)}" width="${w-P.l-P.r}" height="${Math.max(2,Y(t.min)-Y(t.max))}" fill="var(--ok)" opacity=".18"/><text x="${w-P.r}" y="${Y(t.max)-3}" text-anchor="end" font-size="12" fill="var(--ok)">목표 ${t.min}~${t.max}</text>`;
+  for (let v = lo; v <= hi; v += (hi-lo > 60 ? 20 : 10)) s += `<line x1="${P.l}" x2="${w-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${P.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v}</text>`;
+  s += `<polyline fill="none" stroke="var(--red)" stroke-width="3" points="${pts.map((p,i) => X(i)+','+Y(p[1])).join(' ')}"/>`;
+  s += pts.map((p,i) => `<circle cx="${X(i)}" cy="${Y(p[1])}" r="4" fill="var(--red)"/>`).join('');
+  const step = Math.ceil(pts.length / Math.max(1, Math.floor((w-P.l)/56)));
+  s += pts.map((p,i) => i % step && i !== pts.length-1 ? '' : `<text x="${X(i)}" y="${h-6}" text-anchor="middle" font-size="12" fill="var(--mute)">${fmt(p[0]).split(' ')[0]}</text>`).join('');
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.innerHTML = s;
+  const first = pts[0][1], last = pts[pts.length-1][1];
+  $('chartNote').textContent = `${pts.length}일 연습 · 첫날 ${first} → 최근 ${last} BPM (${last-first>=0?'+':''}${last-first}). 선은 그날 성공한 가장 빠른 BPM이에요.`;
+}
+new ResizeObserver(() => { if (!$('v-growth').hidden) drawChart(); }).observe($('chart'));
+
+/* ================= 렌더: 과제 화면 ================= */
+let curTask = '', shownAud = '';
+function renderTask(){
+  if (!curTask) return;
+  const id = curTask, sl = slotOf(id), t = task(id), st = status(id), b = best(id);
+  $('hTitle').textContent = sl.day + '일차';
+  [...$('slotSeg').children].forEach(el => el.classList.toggle('on', el.dataset.s === sl.s));
+  $('tStatus').textContent = '마스터: ' + ST[st]; $('tStatus').className = 'pill ' + ['','','go','ok'][st];
+  { const h = hw(id); $('hwBadge').textContent = h.done ? '완료 ✓' : `${h.n}/${h.total}단계`; $('hwBadge').className = 'pill ' + (h.done ? 'ok' : h.n ? 'go' : ''); }
+  $('tDay').textContent = sl.day + '일차 · ' + SLOT[sl.s] + (t.track ? ' · 트랙 ' + t.track : '');
+  $('tName').textContent = t.name || '이름 없음';
+
+  // 오디오: 재생바 + 배속만
+  const au = audioOf(t), ak = au ? au.path : '';
+  if (ak !== shownAud) {
+    shownAud = ak; const a = $('aud'); a.pause(); a.removeAttribute('src');
+    if (au) { $('audEmpty').textContent = '오디오 불러오는 중…'; audioUrl(au).then(u => { if (shownAud !== ak) return; if (u) { a.src = u; a.playbackRate = rate; a.preservesPitch = true; $('aud').hidden = $('rate').hidden = false; $('audEmpty').hidden = true; } else $('audEmpty').textContent = '오디오를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'; }); }
+  }
+  if (!au) { $('aud').hidden = $('rate').hidden = true; $('audEmpty').hidden = false; $('audEmpty').textContent = t.track ? `트랙 ${t.track} 오디오가 아직 없어요. 30일 탭 → 오디오 올리기에서 올리면 자동 연결돼요.` : '이 과제의 트랙 번호가 아직 없어요.'; }
+  [...$('rate').querySelectorAll('[data-r]')].forEach(el => el.classList.toggle('on', +el.dataset.r === rate));
+  $('aud').loop = !!S.settings.loop; $('loop').classList.toggle('on', !!S.settings.loop); $('loop').setAttribute('aria-pressed', String(!!S.settings.loop));
+
+  // BPM / 계획
+  $('bpmArea').hidden = !hasBpm(t); $('noBpm').hidden = hasBpm(t);
+  if (hasBpm(t)) {
+    const start = t.start || Math.max(40, t.min-30), lo = Math.min(start, b||start), hi = Math.max(t.max, t.min);
+    $('tBar').style.width = (b ? clamp((b-lo)/(hi-lo||1)*100,0,100) : 0) + '%';
+    $('tMinMark').style.left = (t.min-lo)/(hi-lo||1)*100 + '%';
+    $('tFrom').textContent = lo; $('tTo').textContent = hi;
+    $('tBest').textContent = b ? `내 통과 ${b} · 목표 ${t.min}${t.max>t.min?'~'+t.max:''}` : `목표 ${t.min}${t.max>t.min?'~'+t.max:''} BPM`;
+    const p = plan(id), tl = todayLog(id), pb = best(id, today());
+    if (!p.includes(M.bpm) && !M.on && !M.touched) setBpm(p.find(v => tl.filter(r => r.b===v && r.ok).length < t.reps) ?? p[p.length-1]);
+    $('plan').innerHTML = p.map(v => {
+      const rs = tl.filter(r => r.b===v), okN = rs.filter(r => r.ok).length;
+      let dots = ''; for (let i=0; i<Math.max(t.reps, rs.length); i++) dots += `<i class="${rs[i] ? (rs[i].ok?'y':'n') : ''}"></i>`;
+      return `<li><button data-b="${v}" class="${v===M.bpm?'sel':''}"><span class="b">${v}</span><span class="dots">${dots}</span><span class="mute">${okN}/${t.reps}</span></button></li>`;
+    }).join('');
+    $('planNote').textContent = (pb ? `어제까지 통과한 ${pb} BPM부터 ${t.step}씩 올려요.` : `시작 BPM ${start}부터 ${t.step}씩 올려요.`) + ` 단계마다 ${t.reps}번 성공하면 숙제 완료예요. 한 BPM에서 하루 ${PASS}번 성공하면 그 BPM 통과로 기록되고 내일 계획이 올라가요. ✓ ✗로 한 번 칠 때마다 기록하세요.`;
+  }
+
+  // 이론: 핵심만 짧게
+  const th = t.theory, box = $('theory'); box.textContent = '';
+  if (th) {
+    const add = (tag, txt, parent=box) => { const e = document.createElement(tag); e.textContent = txt; parent.append(e); return e; };
+    if (th.summary) add('p', th.summary).style.fontWeight = '700';
+    if (th.points?.length) { const ul = add('ul',''); th.points.slice(0,3).forEach(x => add('li', String(x), ul)); }
+    const more = [...(th.howTo||[]).map(String), ...(th.glossary||[]).map(g => `${g.term} — ${g.meaning}`)];
+    if (more.length) { const d = add('details',''); add('summary','연습 팁 · 용어', d).style.minHeight = '36px'; const ul = add('ul','',d); more.forEach(x => add('li', x, ul)); }
+  } else { const p = document.createElement('p'); p.className = 'mute'; p.textContent = '아직 이 과제의 교재 내용이 없어요. 페이지 사진을 Claude에게 보내면 이론과 악보를 넣어 드려요.'; box.append(p); }
+  renderSheet(t);
+  renderMaster(id);
+}
+
+// 악보 그리기 (alphaTab: 오선보 + TAB)
+const AT = 'https://cdn.jsdelivr.net/npm/@coderline/alphatab@1.9.0/dist/';
+let atLoad = null, shownTex = '', atApi = null;
+const limit = (p, ms, msg) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej({ message:msg }), ms))]);
+const loadAT = () => atLoad ||= new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = AT + 'alphaTab.min.js'; sc.onload = () => res(window.alphaTab); sc.onerror = () => { atLoad = null; rej({ message:'악보 도구를 불러오지 못했어요.' }); }; document.head.append(sc); });
+async function renderSheet(t){
+  const tex = t.score?.tex || '', k = curTask + '|' + tex + '|' + (t.score?.ts||'');
+  if (k === shownTex) return; shownTex = k;
+  try { atApi?.destroy(); } catch(e) {} atApi = null;
+  const el = $('sheet'); el.textContent = ''; el.style.height = ''; el.hidden = !tex;
+  if (!tex) { $('sheetState').textContent = '아직 악보가 없어요.'; return; }
+  $('sheetState').innerHTML = '<span class="spin"></span> 악보 그리는 중…';
+  try {
+    const at = await limit(loadAT(), 30000, '악보 도구를 불러오지 못했어요.');
+    if (shownTex !== k) return;
+    const [n, d] = (t.score.ts || '4/4').split('/');
+    const inner = document.createElement('div'); inner.className = 'sheetIn'; el.append(inner); sheetRO.observe(inner);
+    const lines = (t.score.lines || []).map(x => parseInt(x)).filter(x => x > 0 && x < 9);
+    atApi = new at.AlphaTabApi(inner, {
+      core:{ fontDirectory: AT + 'font/', useWorkers:false, engine:'svg', enableLazyLoading:false },
+      display:{ staveProfile:'ScoreTab', scale:0.9, padding:[6,6,6,6], lastSystemFillThreshold:0.3, systemsLayoutMode: lines.length ? 'UseModelLayout' : 'Automatic' },
+      notation:{ fingeringMode:'SingleNoteEffectBand', elements:{ scoreTitle:false, trackNames:false, guitarTuning:false, effectDynamics:false, effectTempo:false } },
+      player:{ enablePlayer:false }
+    });
+    const fail = () => { if (shownTex !== k) return; el.textContent = ''; el.hidden = true; $('sheetState').textContent = '이 악보는 그리지 못했어요.'; };
+    atApi.error.on(fail);
+    atApi.renderFinished.on(() => { if (shownTex !== k) return; fitSheet(); $('sheetState').textContent = ''; });
+    try {
+      const imp = new at.importer.AlphaTexImporter(); imp.initFromString(`\\ts (${+n||4} ${+d||4}) ` + tex, atApi.settings);
+      const score = imp.readScore();
+      if (lines.length) { const tr = score.tracks[0]; tr.systemsLayout = lines; tr.defaultSystemsLayout = lines[lines.length-1]; score.systemsLayout = lines; score.defaultSystemsLayout = lines[lines.length-1]; }
+      atApi.renderScore(score);
+    } catch(e) { fail(); }
+  } catch(err) { el.hidden = true; $('sheetState').textContent = err?.message || '악보를 그리지 못했어요.'; }
+}
+function fitSheet(){
+  const el = $('sheet'), inner = el.querySelector('.sheetIn'); if (!inner) return;
+  const k = Math.min(1, el.clientWidth / 720), h = Math.max(inner.scrollHeight, inner.querySelector('.at-surface')?.offsetHeight || 0);
+  inner.style.transform = `scale(${k})`; el.style.height = Math.ceil(h * k) + 'px';
+}
+const sheetRO = new ResizeObserver(() => fitSheet()); sheetRO.observe($('sheet'));
+
+const CHECKS = ['박자가 메트로놈과 어긋나지 않는다','틀린 음·잡음 없이 깨끗하다','악보를 거의 안 보고 칠 수 있다','손에 무리한 힘이 들어가지 않는다'];
+function renderMaster(id){
+  const t = task(id), b = best(id), box = $('masterBox'), ck = t.checks || [];
+  const atMin = hasBpm(t) && b >= t.min;
+  box.innerHTML =
+    `<p class="mute" style="margin:0 0 6px">${!hasBpm(t) ? '권장 BPM을 정하면 통과 조건이 생겨요.' : atMin ? `✓ ${t.min} BPM 이상에서 하루 성공 ${PASS}회 달성 (최고 ${b})` : `통과 조건: ${t.min} BPM 이상에서 하루 성공 ${PASS}회. 지금 최고 ${b||'-'} BPM`}</p>` +
+    CHECKS.map((c,i) => `<label class="chk"><input type="checkbox" data-c="${i}" ${ck[i]?'checked':''}> ${c}</label>`).join('') +
+    `<button class="${t.mastered?'':'pri'}" id="mBtn" style="width:100%;margin-top:10px">${t.mastered ? '마스터 취소' : '이 과제 마스터 완료'}</button>` +
+    (t.mastered ? `<p class="mute" style="margin:8px 0 0">${fmt(t.mastered)}에 마스터. 일주일 넘게 안 치면 ‘오늘’의 복습에 다시 나와요.</p>` : '');
+  box.querySelectorAll('[data-c]').forEach(el => el.onchange = () => { const c = (task(id).checks||[]).slice(); c[+el.dataset.c] = el.checked; saveTask(id, { checks:c }); });
+  $('mBtn').onclick = () => {
+    if (t.mastered) { saveTask(id, { mastered:'' }); return; }
+    const missing = !atMin || CHECKS.some((_,i) => !(t.checks||[])[i]);
+    saveTask(id, { mastered: today() });
+    toast(missing ? '마스터로 표시했어요 (안 채운 조건 있음)' : '마스터 축하해요!', () => saveTask(id, { mastered:'' }));
+  };
+}
+
+function renderAll(){ renderToday(); renderDays(); renderLib(); if (!$('v-growth').hidden) renderGrowth(); renderTask(); }
+
+/* ================= 동작 ================= */
+// 내 기록에는 바꾼 값만 저장 (교재 내용은 tasks.json에서 계속 최신으로)
+function saveTask(id, patch){ S.tasks[id] = { ...(S.tasks[id]||{}), ...patch, updated:Date.now() }; push(id); renderAll(); }
+document.addEventListener('click', e => { const o = e.target.closest('[data-open]'); if (o) { const s = slotOf(o.dataset.open); location.hash = '#day-' + s.day + '-' + s.s; } });
+$('dPrev').onclick = () => { S.settings.curDay = clamp((S.settings.curDay||1)-1,1,30); push('settings'); renderAll(); };
+$('dNext').onclick = () => { S.settings.curDay = clamp((S.settings.curDay||1)+1,1,30); push('settings'); renderAll(); };
+$('days').onclick = e => { const b = e.target.closest('[data-day]'); if (b) location.hash = '#day-' + b.dataset.day + '-m'; };
+$('slotSeg').onclick = e => { const b = e.target.closest('[data-s]'); if (b) location.hash = '#day-' + slotOf(curTask).day + '-' + b.dataset.s; };
+$('cal').onclick = e => { const k = e.target.dataset?.k; if (k) { histDay = histDay===k ? '' : k; renderGrowth(); } };
+$('histAll').onclick = () => { histDay = ''; renderGrowth(); };
+$('gTask').onchange = e => { chartId = e.target.value; drawChart(); };
+$('back').onclick = () => { location.hash = '#today'; };
+
+// 기록
+function addRep(ok){
+  const id = curTask; if (!id) return;
+  const t = task(id);
+  if (!hasBpm(t)) { toast('먼저 권장 BPM을 정해 주세요'); return; }
+  const k = today(), d = S.days[k] || { date:k, log:[] };
+  const r = { t:id, b:M.bpm, ok, at:Date.now() };
+  S.days[k] = { ...d, log:[...(d.log||[]), r] }; push(k); renderAll();
+  const n = todayLog(id).filter(x => x.b===M.bpm && x.ok).length;
+  const done = ok && n === t.reps;
+  toast((ok ? '성공' : '실수') + ' · ' + M.bpm + ' BPM' + (hw(id).done && done ? ' — 오늘 숙제 완료!' : done ? ' — 이 단계 완료!' : ''), () => {
+    const dd = S.days[k]; S.days[k] = { ...dd, log: dd.log.filter(x => x.at !== r.at) }; push(k); renderAll();
+  });
+  if (done && !M.on) { const p = plan(id), nx = p[p.indexOf(M.bpm)+1]; if (nx) { setBpm(nx); renderTask(); } }
+}
+$('ok').onclick = () => addRep(true);
+$('ng').onclick = () => addRep(false);
+$('plan').onclick = e => { const b = e.target.closest('[data-b]'); if (b) { setBpm(+b.dataset.b); M.touched = true; if (M.on) M.next = M.ctx.currentTime + 0.05; renderTask(); } };
+
+// 연습 시간 (메트로놈이나 오디오가 켜져 있는 동안)
+let tickAt = 0, tickTask = '';
+function tickTime(){
+  const playing = M.on || !$('aud').paused, now = Date.now();
+  if (tickAt && tickTask) {
+    const sec = Math.min(60, (now - tickAt)/1000), k = today(), d = S.days[k] || { date:k, log:[] };
+    const time = { ...(d.time||{}) }; time[tickTask] = Math.round((time[tickTask]||0) + sec);
+    S.days[k] = { ...d, time };
+  }
+  tickAt = playing ? now : 0; tickTask = playing ? curTask : '';
+}
+setInterval(() => { if (tickAt) tickTime(); }, 15000);
+function flushTime(){ tickTime(); if (S.days[today()]) push(today()); renderToday(); }
+
+// 오디오 재생
+let rate = 1;
+$('rate').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; rate = +b.dataset.r; const a = $('aud'); a.preservesPitch = true; a.playbackRate = rate; renderTask(); };
+$('loop').onclick = () => { S.settings.loop = !S.settings.loop; push('settings'); renderTask(); };
+$('aud').addEventListener('play', () => tickTime());
+$('aud').addEventListener('pause', flushTime);
+
+// 오디오 올리기: 내 계정 저장소(Supabase Storage)에. 파일 이름의 숫자 = 트랙 번호
+const parseTrack = name => { const n = name.replace(/\.[^.]+$/, ''); const m = /(?:track|tr|트랙|cd)[\s._-]*0*(\d{1,3})/i.exec(n) || /0*(\d{1,3})/.exec(n); return m ? +m[1] : 0; };
+$('bulkAud').onclick = () => { if (!isOwner()) { toast('오디오는 관리자만 올릴 수 있어요'); return; } $('fBulkAud').click(); };
+$('fBulkAud').onchange = async e => {
+  const files = [...e.target.files]; e.target.value = ''; if (!files.length) return;
+  let added = 0, fail = 0;
+  for (let i=0; i<files.length; i++) {
+    const f = files[i], n = parseTrack(f.name);
+    $('audState').innerHTML = `<span class="spin"></span> 올리는 중 ${i+1}/${files.length} · ${esc(f.name)}`;
+    try {
+      const ext = (/\.([a-z0-9]{1,5})$/i.exec(f.name)?.[1] || 'mp3').toLowerCase();
+      const path = `shared/track${pad(n)}_${Date.now().toString(36)}.${ext}`;
+      const { error } = await sb.storage.from('audio').upload(path, f, { contentType: f.type || 'audio/mpeg', upsert:true });
+      if (error) throw error;
+      idbPut(path, f).catch(() => {});
+      const old = LIB.tracks.filter(x => x.name === f.name);
+      LIB.tracks = LIB.tracks.filter(x => x.name !== f.name);
+      for (const o of old) { sb.storage.from('audio').remove([o.path]); idbDel(o.path); }
+      LIB.tracks.push({ n, name:f.name, path, size:f.size }); added++;
+    } catch(err) { fail++; console.warn(err); }
+  }
+  LIB.tracks.sort((a,b) => a.n - b.n || a.name.localeCompare(b.name));
+  saveLib(); shownAud = ''; renderAll();
+  $('audState').textContent = `${added}개 올렸어요.` + (fail ? ` ${fail}개는 실패했어요. 다시 시도해 주세요.` : '');
+};
+function renderLib(){
+  const tr = LIB.tracks, linked = {};
+  for (const id of ALL) { const t = task(id); if (t.track) (linked[t.track] ||= []).push(slotOf(id)); }
+  $('lib').innerHTML = tr.map((x,i) => `<li><input type="number" inputmode="numeric" min="0" max="999" value="${x.n}" data-i="${i}" aria-label="트랙 번호"><span><b>${esc(x.name)}</b><br><span class="mute">${(linked[x.n]||[]).map(s => `${s.day}일차 ${s.s==='m'?'근육':'두뇌'}`).join(', ') || '연결된 과제 없음'}</span></span><button data-del="${i}" aria-label="삭제">✕</button></li>`).join('');
+  $('libCount').textContent = tr.length ? `${tr.length}개` : '';
+  $('audBox').hidden = !isOwner();
+}
+$('lib').addEventListener('change', e => { const i = e.target.dataset.i; if (i == null) return; LIB.tracks[i].n = clamp(+e.target.value||0,0,999); saveLib(); shownAud = ''; renderAll(); });
+let delArm = -1;
+$('lib').addEventListener('click', e => {
+  const b = e.target.closest('[data-del]'); if (!b) return; const i = +b.dataset.del;
+  if (delArm !== i) { delArm = i; b.textContent = '삭제?'; setTimeout(() => { delArm = -1; renderLib(); }, 3000); return; }
+  const [x] = LIB.tracks.splice(i, 1); delArm = -1;
+  if (x) { sb?.storage.from('audio').remove([x.path]); idbDel(x.path); }
+  saveLib(); shownAud = ''; renderAll();
+});
+
+// 과제 설정
+const FF = { name:'fName', min:'fMin', max:'fMax', start:'fStart', step:'fStep', reps:'fReps', stages:'fStages', note:'fNote' };
+function openEdit(){
+  const t = task(curTask), sl = slotOf(curTask);
+  const v = { ...t, min:t.min||100, max:t.max||120, start:t.start||Math.max(40,(t.min||100)-30) };
+  for (const k in FF) $(FF[k]).value = v[k] ?? '';
+  $('dTitle').textContent = `${sl.day}일차 ${SLOT[sl.s]} 설정`;
+  $('dlg').showModal();
+}
+$('editBtn').onclick = openEdit; $('setBpmBtn').onclick = openEdit;
+$('fCancel').onclick = () => $('dlg').close();
+$('fReset').onclick = () => {
+  const keep = {}, cur = S.tasks[curTask] || {};
+  for (const k of ['checks','mastered']) if (cur[k]) keep[k] = cur[k];
+  S.tasks[curTask] = keep; push(curTask); M.touched = false; $('dlg').close(); renderAll(); toast('교재 값으로 되돌렸어요');
+};
+$('tForm').onsubmit = e => {
+  e.preventDefault();
+  const n = k => +$(FF[k]).value;
+  const v = { name:$('fName').value.trim(), min:clamp(n('min')||100,30,300), start:clamp(n('start')||70,30,300), step:clamp(n('step')||5,1,30), reps:clamp(n('reps')||5,1,30), stages:clamp(n('stages')||3,1,8), note:$('fNote').value.trim() };
+  v.max = clamp(Math.max(n('max')||v.min, v.min),30,300);
+  if (v.start > v.min) v.start = v.min;
+  // 교재 값과 같은 항목은 저장하지 않음
+  const base = { ...DEF, ...(CONTENT[curTask]||{}) }, patch = {};
+  for (const k in v) if (v[k] !== base[k]) patch[k] = v[k];
+  const cur = { ...(S.tasks[curTask]||{}) }; for (const k in FF) delete cur[k];
+  S.tasks[curTask] = { ...cur, ...patch, updated:Date.now() }; push(curTask);
+  M.touched = false; $('dlg').close(); renderAll();
+};
+
+// 백업
+const dump = () => JSON.stringify({ tasks:S.tasks, days:S.days });
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(dump()); toast('기록을 복사했어요'); }
+  catch(e) { $('impTxt').value = dump(); $('impTxt').select(); toast('아래 칸에 넣었어요. 직접 복사하세요'); }
+};
+$('imp').onclick = () => {
+  try {
+    const o = JSON.parse($('impTxt').value); let n = 0;
+    for (const [k,t] of Object.entries(o.tasks||{})) if (isTask(k) && t && typeof t === 'object') {
+      const keep = {}; for (const f of ['checks','mastered','note']) if (t[f]) keep[f] = t[f];
+      S.tasks[k] = { ...(S.tasks[k]||{}), ...keep }; push(k); n++;
+    }
+    for (const [k,d] of Object.entries(o.days||{})) if (isDay(k) && Array.isArray(d.log)) {
+      const cur = S.days[k] || { date:k, log:[], time:{} }, seen = new Set(cur.log.map(r => r.at));
+      const add = d.log.filter(r => isTask(r.t) && !seen.has(+r.at)).map(r => ({ t:r.t, b:+r.b||0, ok:!!r.ok, at:+r.at||0 }));
+      S.days[k] = { date:k, log:[...cur.log, ...add].sort((a,b) => a.at-b.at), time:{ ...(d.time||{}), ...(cur.time||{}) } }; push(k); n++;
+    }
+    if (!n) throw 0;
+    $('impTxt').value = ''; renderAll(); toast('가져왔어요');
+  } catch(e) { toast('형식이 맞지 않아요'); }
+};
+
+let tt;
+function toast(msg, undo){
+  document.querySelector('.toast')?.remove(); clearTimeout(tt);
+  const el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role','status');
+  const s = document.createElement('span'); s.textContent = msg; el.append(s);
+  if (undo) { const b = document.createElement('button'); b.textContent = '되돌리기'; b.onclick = () => { undo(); el.remove(); }; el.append(b); }
+  document.body.append(el); tt = setTimeout(() => el.remove(), 4000);
+}
+
+/* ================= 메트로놈 ================= */
+const M = { ctx:null, gain:null, on:false, bpm:60, beat:0, bar:0, next:0, timer:0, q:[], wake:null, touched:false };
+function setBpm(v){ M.bpm = clamp(Math.round(v), 30, 300); M.beat = 0; M.bar = 0; $('bpm').textContent = M.bpm; }
+const nudge = d => () => { setBpm(M.bpm + d); M.touched = true; if (M.on) M.next = M.ctx.currentTime + 0.05; renderTask(); };
+$('m5').onclick = nudge(-5); $('p5').onclick = nudge(5);
+function fillMet(){ $('bars').value = S.settings.bars; $('beatsN').value = S.settings.beats; $('vol').value = S.settings.vol; $('auto').checked = !!S.settings.auto; drawBeats(); }
+function drawBeats(){ $('beats').innerHTML = '<i></i>'.repeat(S.settings.beats); }
+$('bars').onchange = e => { S.settings.bars = clamp(+e.target.value||4,1,64); e.target.value = S.settings.bars; push('settings'); };
+$('beatsN').onchange = e => { S.settings.beats = clamp(+e.target.value||4,1,12); e.target.value = S.settings.beats; push('settings'); drawBeats(); };
+$('vol').oninput = e => { S.settings.vol = +e.target.value; if (M.gain) M.gain.gain.value = S.settings.vol/100; };
+$('vol').onchange = () => push('settings');
+$('auto').onchange = e => { S.settings.auto = e.target.checked; push('settings'); };
+function click(time, accent){
+  const o = M.ctx.createOscillator(), g = M.ctx.createGain();
+  o.frequency.value = accent ? 1600 : 1000;
+  g.gain.setValueAtTime(accent ? 1 : 0.6, time);
+  g.gain.exponentialRampToValueAtTime(0.001, time + 0.05);
+  o.connect(g).connect(M.gain); o.start(time); o.stop(time + 0.06);
+}
+function sched(){
+  while (M.next < M.ctx.currentTime + 0.12) {
+    click(M.next, M.beat === 0 && S.settings.beats > 1);
+    M.q.push({ t:M.next, beat:M.beat, bpm:M.bpm });
+    M.next += 60 / M.bpm;
+    if (++M.beat >= S.settings.beats) {
+      M.beat = 0;
+      if (S.settings.auto && ++M.bar >= S.settings.bars) {
+        M.bar = 0;
+        const p = plan(curTask), i = p.indexOf(M.bpm);
+        if (i >= 0 && i < p.length-1) M.bpm = p[i+1];
+      }
+    }
+  }
+}
+function frame(){
+  if (!M.on) return;
+  let last = null;
+  while (M.q.length && M.q[0].t <= M.ctx.currentTime) last = M.q.shift();
+  if (last) {
+    [...$('beats').children].forEach((el,j) => el.className = j===last.beat ? 'on'+(j===0?' a':'') : '');
+    if (+$('bpm').textContent !== last.bpm) { $('bpm').textContent = last.bpm; renderTask(); }
+  }
+  requestAnimationFrame(frame);
+}
+async function start(){
+  try {
+    if (!M.ctx) { M.ctx = new (window.AudioContext||window.webkitAudioContext)(); M.gain = M.ctx.createGain(); M.gain.connect(M.ctx.destination); }
+    await M.ctx.resume();
+  } catch(e) { toast('소리를 켤 수 없어요'); return; }
+  M.gain.gain.value = S.settings.vol/100;
+  M.on = true; M.q = []; M.beat = 0; M.bar = 0; M.next = M.ctx.currentTime + 0.08;
+  sched(); M.timer = setInterval(sched, 25); requestAnimationFrame(frame);
+  $('go').textContent = '■'; $('go').classList.add('stop'); $('go').setAttribute('aria-label','메트로놈 정지');
+  tickTime();
+  try { M.wake = await navigator.wakeLock?.request('screen'); } catch(e) {}
+}
+function stop(){
+  if (!M.on) return;
+  M.on = false; clearInterval(M.timer); M.q = [];
+  $('go').textContent = '▶'; $('go').classList.remove('stop'); $('go').setAttribute('aria-label','메트로놈 시작');
+  [...$('beats').children].forEach(el => el.className = '');
+  M.wake?.release?.().catch(()=>{}); M.wake = null; flushTime();
+}
+$('go').onclick = () => M.on ? stop() : start();
+
+/* ================= 화면 전환 ================= */
+function route(){
+  const h = location.hash, m = /^#day-(\d{1,2})-([mb])$/.exec(h);
+  let v = m && +m[1] >= 1 && +m[1] <= 30 ? 'task' : h==='#days' ? 'days' : h==='#growth' ? 'growth' : 'today';
+  if (authKnown && !user) v = 'login';
+  const nt = v==='task' ? tid(+m[1], m[2]) : '';
+  if (nt !== curTask) { stop(); $('aud').pause(); M.touched = false; curTask = nt; shownAud = ''; if (nt) { S.settings.lastTask = nt; push('settings'); } }
+  for (const n of ['login','today','days','growth','task']) $('v-'+n).hidden = n!==v;
+  for (const n of ['today','days','growth']) $('n-'+n).classList.toggle('on', n===v);
+  $('nav').hidden = v==='task' || v==='login'; $('pbar').hidden = v!=='task'; $('back').hidden = v!=='task';
+  if (v !== 'task') $('hTitle').textContent = '기타 연습 노트';
+  renderAll(); if (v==='growth') renderGrowth();
+  scrollTo(0,0);
+}
+addEventListener('hashchange', route);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (tickAt) flushTime(); } else { pull(); } });
+addEventListener('online', () => S.dirty.slice().forEach(push));
+
+/* ================= 로그인 ================= */
+const appUrl = () => location.origin + location.pathname;
+$('loginForm').onsubmit = async e => {
+  e.preventDefault();
+  if (!sb) { $('loginMsg').textContent = '인터넷 연결을 확인하고 다시 시도해 주세요.'; return; }
+  $('loginBtn').disabled = true; $('loginMsg').innerHTML = '<span class="spin"></span> 보내는 중…';
+  const { error } = await sb.auth.signInWithOtp({ email: $('email').value.trim(), options:{ emailRedirectTo: appUrl() } });
+  $('loginBtn').disabled = false;
+  $('loginMsg').textContent = error ? '보내지 못했어요: ' + error.message : '메일을 보냈어요. 이 폰에서 메일을 열고 링크를 눌러 주세요. (스팸함도 확인)';
+};
+$('logout').onclick = async () => {
+  if (!confirm('로그아웃할까요? 이 기기의 기록 사본도 지워져요(계정에는 남아 있어요).')) return;
+  await sb?.auth.signOut(); localStorage.removeItem(LS); localStorage.removeItem('guitar-content'); localStorage.removeItem('guitar-lib'); location.hash = ''; location.reload();
+};
+
+/* ================= 시작 ================= */
+fillMet(); route();
+(async () => {
+  try {
+    const { createClient } = await limit(import(SB_LIB), 20000, 'timeout');
+    sb = createClient(SB_URL, SB_KEY, { auth:{ persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, flowType:'implicit' } });
+    const { data } = await sb.auth.getSession();
+    user = data.session?.user || null;
+    sb.auth.onAuthStateChange((ev, s) => {
+      const was = user?.id; user = s?.user || null;
+      if (user && user.id !== was) { $('who').textContent = '로그인: ' + (user.email || ''); if (/access_token|error_description/.test(location.hash)) history.replaceState(null, '', appUrl() + '#today'); route(); loadContent().then(pull); }
+    });
+    if (/access_token|error_description/.test(location.hash)) {
+      if (/error_description/.test(location.hash)) { const msg = decodeURIComponent((/error_description=([^&]*)/.exec(location.hash)||[])[1]||'').replace(/\+/g,' '); history.replaceState(null, '', appUrl()); route(); $('loginMsg').textContent = '로그인 링크가 만료됐거나 이미 쓰였어요. 다시 받아 주세요. (' + msg + ')'; }
+      else history.replaceState(null, '', appUrl() + '#today');
+    }
+    authKnown = true;
+    if (user) { $('who').textContent = '로그인: ' + (user.email || ''); route(); await loadContent(); await pull(); }
+    else { setSync('로그인이 필요해요'); route(); }
+  } catch(e) { setSync('오프라인 — 이 기기 사본으로 보여요'); }
+})();
+</script>
+</body>
+</html>

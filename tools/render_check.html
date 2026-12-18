@@ -1,0 +1,18 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><script src="at/alphaTab.js"></script>
+<style>body{margin:0;background:#fff}.sheetIn{width:720px}</style></head><body><div id="out"></div>
+<script>
+window.renderTex = (tex, ts, lines, mode) => new Promise(res => {
+  const out = document.getElementById('out'); out.innerHTML = ''; const inner = document.createElement('div'); inner.className='sheetIn'; out.append(inner);
+  const at = window.alphaTab; const [n,d] = (ts||'4/4').split('/');
+  const L = (lines||[]).filter(x=>x>0&&x<9);
+  const api = new at.AlphaTabApi(inner, { core:{ fontDirectory:'at/font/', useWorkers:false, engine:'svg', enableLazyLoading:false },
+    display:{ staveProfile:'ScoreTab', scale:0.9, padding:[6,6,6,6], lastSystemFillThreshold:0.3, systemsLayoutMode: L.length?'UseModelLayout':'Automatic' },
+    notation:{ fingeringMode: mode||'ScoreDefault', elements:{ scoreTitle:false, trackNames:false, guitarTuning:false, effectDynamics:false, effectTempo:false } }, player:{ enablePlayer:false } });
+  api.error.on(e => res('ERR '+(e?.message||e)));
+  api.renderFinished.on(() => res('OK'));
+  try { const imp = new at.importer.AlphaTexImporter(); imp.initFromString(`\\ts (${+n||4} ${+d||4}) `+tex, api.settings); const sc = imp.readScore();
+    if (L.length) { const tr = sc.tracks[0]; tr.systemsLayout=L; tr.defaultSystemsLayout=L[L.length-1]; sc.systemsLayout=L; sc.defaultSystemsLayout=L[L.length-1]; }
+    api.renderScore(sc);
+  } catch(e) { const c=e?.cause||{}; res('PARSE '+(['lexerDiagnostics','parserDiagnostics','semanticDiagnostics'].flatMap(k=>c[k]?.items||[]).filter(x=>x.severity>=2).map(x=>x.message).join(' / ')||e.message)); }
+});
+</script></body></html>
