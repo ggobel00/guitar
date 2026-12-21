@@ -507,11 +507,10 @@ function best(id, before){
 }
 function plan(id, date){
   const t = task(id); if (!hasBpm(t)) return [];
-  const b = best(id, date || today()), start = t.start || Math.max(40, t.min - 30);
-  const base = b ? Math.min(b, t.min) : start;
-  const cap = b >= t.min ? t.max : t.min, out = [];
+  const b = best(id, date || today()), start = Math.max(t.start || 0, t.min);
+  // 책의 시작 BPM(낮은 값)부터, 통과한 BPM이 있으면 거기서부터 목표(높은 값)까지 올림
+  const cap = Math.max(t.max, t.min), base = Math.min(Math.max(b || 0, start), cap), out = [];
   for (let i=0; i<t.stages; i++) { const v = Math.min(base + t.step*i, cap); if (!out.includes(v)) out.push(v); }
-  if (b >= t.min && !out.includes(t.max)) out.push(t.max);
   return out;
 }
 const todayLog = id => (S.days[today()]?.log||[]).filter(r => r.t===id);
@@ -675,7 +674,7 @@ function renderTask(){
   // BPM / 계획
   $('bpmArea').hidden = !hasBpm(t); $('noBpm').hidden = hasBpm(t);
   if (hasBpm(t)) {
-    const start = t.start || Math.max(40, t.min-30), lo = Math.min(start, b||start), hi = Math.max(t.max, t.min);
+    const start = Math.max(t.start || 0, t.min), lo = Math.min(start, b||start), hi = Math.max(t.max, t.min);
     $('tBar').style.width = (b ? clamp((b-lo)/(hi-lo||1)*100,0,100) : 0) + '%';
     $('tMinMark').style.left = (t.min-lo)/(hi-lo||1)*100 + '%';
     $('tFrom').textContent = lo; $('tTo').textContent = hi;
@@ -687,7 +686,7 @@ function renderTask(){
       let dots = ''; for (let i=0; i<Math.max(t.reps, rs.length); i++) dots += `<i class="${rs[i] ? (rs[i].ok?'y':'n') : ''}"></i>`;
       return `<li><button data-b="${v}" class="${v===M.bpm?'sel':''}"><span class="b">${v}</span><span class="dots">${dots}</span><span class="mute">${okN}/${t.reps}</span></button></li>`;
     }).join('');
-    $('planNote').textContent = (pb ? `어제까지 통과한 ${pb} BPM부터 ${t.step}씩 올려요.` : `시작 BPM ${start}부터 ${t.step}씩 올려요.`) + ` 단계마다 ${t.reps}번 성공하면 숙제 완료예요. 한 BPM에서 하루 ${PASS}번 성공하면 그 BPM 통과로 기록되고 내일 계획이 올라가요. ✓ ✗로 한 번 칠 때마다 기록하세요.`;
+    $('planNote').textContent = (pb > start ? `어제까지 통과한 ${pb} BPM부터 ${t.step}씩 올려요.` : `교재 시작 BPM ${start}부터 ${t.step}씩 올려요.`) + ` 단계마다 ${t.reps}번 성공하면 숙제 완료예요. 한 BPM에서 하루 ${PASS}번 성공하면 그 BPM 통과로 기록되고 내일 계획이 올라가요. ✓ ✗로 한 번 칠 때마다 기록하세요.`;
   }
 
   // 이론: 핵심만 짧게
@@ -987,7 +986,7 @@ $('lib').addEventListener('click', e => {
 const FF = { name:'fName', min:'fMin', max:'fMax', start:'fStart', step:'fStep', reps:'fReps', stages:'fStages', note:'fNote' };
 function openEdit(){
   const t = task(curTask), sl = slotOf(curTask);
-  const v = { ...t, min:t.min||100, max:t.max||120, start:t.start||Math.max(40,(t.min||100)-30) };
+  const v = { ...t, min:t.min||100, max:t.max||120, start:t.start||t.min||100 };
   for (const k in FF) $(FF[k]).value = v[k] ?? '';
   $('dTitle').textContent = `${sl.day}일차 ${SLOT[sl.s]} 설정`;
   $('dlg').showModal();
@@ -1002,7 +1001,7 @@ $('fReset').onclick = () => {
 $('tForm').onsubmit = e => {
   e.preventDefault();
   const n = k => +$(FF[k]).value;
-  const v = { name:$('fName').value.trim(), min:clamp(n('min')||100,30,300), start:clamp(n('start')||70,30,300), step:clamp(n('step')||5,1,30), reps:clamp(n('reps')||5,1,30), stages:clamp(n('stages')||3,1,8), note:$('fNote').value.trim() };
+  const v = { name:$('fName').value.trim(), min:clamp(n('min')||100,30,300), start:clamp(n('start')||n('min')||100,30,300), step:clamp(n('step')||5,1,30), reps:clamp(n('reps')||5,1,30), stages:clamp(n('stages')||3,1,8), note:$('fNote').value.trim() };
   v.max = clamp(Math.max(n('max')||v.min, v.min),30,300);
   if (v.start > v.min) v.start = v.min;
   // 교재 값과 같은 항목은 저장하지 않음
