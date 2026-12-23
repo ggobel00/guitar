@@ -75,6 +75,7 @@ label{font-size:14px;color:var(--mute);display:grid;gap:4px}
 .sideTab b{writing-mode:horizontal-tb;font-size:12px;background:#fff3;border-radius:8px;padding:2px 4px}
 .sideIn{display:none;width:118px;max-height:55vh;overflow:auto;padding:6px;background:color-mix(in srgb,var(--card) 55%,transparent);border-radius:12px 0 0 12px;box-shadow:0 2px 10px #0003}
 .side.open .sideIn{display:block}
+.toSheet{width:100%;padding:6px 4px;margin:0 0 6px;font-size:14px;font-weight:700;background:color-mix(in srgb,var(--card) 70%,transparent);border:1px solid var(--line)}
 .plan.mini{gap:4px}
 .plan.mini li button{grid-template-columns:auto 1fr;gap:2px 6px;padding:4px 6px;min-height:0;background:color-mix(in srgb,var(--bg) 45%,transparent)}
 .plan.mini .b{font-size:16px}.plan.mini .dots{grid-column:1/-1;gap:3px}.plan.mini .dots i{width:10px;height:10px}
@@ -324,7 +325,7 @@ dialog::backdrop{background:#000a}
 
   <aside id="side" class="side" hidden>
     <button id="sideTab" class="sideTab" aria-expanded="false" aria-controls="sideIn">숙제<b id="sideBadge"></b></button>
-    <div class="sideIn" id="sideIn"><div class="mute" style="font-size:12px;margin:0 0 4px">오늘의 숙제</div><ul class="plan mini" id="sidePlan"></ul></div>
+    <div class="sideIn" id="sideIn"><button id="toSheet" class="toSheet">🎼 악보로</button><div class="mute" style="font-size:12px;margin:0 0 4px">오늘의 숙제</div><ul class="plan mini" id="sidePlan"></ul></div>
   </aside>
 
   <div class="card">
@@ -936,6 +937,7 @@ $('ok').onclick = () => addRep(true);
 $('ng').onclick = () => addRep(false);
 $('sideTab').onclick = () => { S.settings.side = S.settings.side === false; saveLocal(); push('settings'); renderTask(); };
 $('sidePlan').onclick = e => $('plan').onclick(e);
+$('toSheet').onclick = () => { const c = $('sheet').parentElement, y = c.getBoundingClientRect().top + scrollY - 8; scrollTo({ top: Math.max(0, y), behavior:'smooth' }); };
 $('plan').onclick = e => { const b = e.target.closest('[data-b]'); if (b) { setBpm(+b.dataset.b); M.touched = true; if (M.on) M.next = M.ctx.currentTime + 0.05; renderTask(); } };
 
 // 연습 시간 (메트로놈이나 오디오가 켜져 있는 동안)
