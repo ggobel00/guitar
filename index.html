@@ -937,7 +937,13 @@ $('ok').onclick = () => addRep(true);
 $('ng').onclick = () => addRep(false);
 $('sideTab').onclick = () => { S.settings.side = S.settings.side === false; saveLocal(); push('settings'); renderTask(); };
 $('sidePlan').onclick = e => $('plan').onclick(e);
-$('toSheet').onclick = () => { const c = $('sheet').parentElement, y = c.getBoundingClientRect().top + scrollY - 8; scrollTo({ top: Math.max(0, y), behavior:'smooth' }); };
+// 악보 전체가 보이게: 코드 폼까지 다 들어가면 카드 맨 위, 아니면 악보 아래 끝이 메트로놈 바 위에 오도록(악보가 화면보다 크면 악보 맨 위)
+$('toSheet').onclick = () => {
+  const abs = el => el.getBoundingClientRect().top + scrollY, sh = $('sheet');
+  const cardTop = abs(sh.parentElement) - 8, top = abs(sh) - 8, bottom = abs(sh) + sh.offsetHeight + 8;
+  const avail = innerHeight - ($('pbar').hidden ? 0 : $('pbar').offsetHeight);
+  scrollTo({ top: Math.max(0, Math.min(top, Math.max(cardTop, bottom - avail))), behavior:'smooth' });
+};
 $('plan').onclick = e => { const b = e.target.closest('[data-b]'); if (b) { setBpm(+b.dataset.b); M.touched = true; if (M.on) M.next = M.ctx.currentTime + 0.05; renderTask(); } };
 
 // 연습 시간 (메트로놈이나 오디오가 켜져 있는 동안)
