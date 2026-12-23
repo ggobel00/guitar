@@ -69,6 +69,15 @@ label{font-size:14px;color:var(--mute);display:grid;gap:4px}
 .plan li button{width:100%;display:grid;grid-template-columns:4em 1fr auto;gap:10px;align-items:center;text-align:start;background:var(--bg);border:2px solid transparent;padding:8px 12px;font-weight:500}
 .plan li button.sel{border-color:var(--red)}
 .plan .b{font-weight:800;font-size:20px}
+.side{position:fixed;right:0;bottom:calc(96px + env(safe-area-inset-bottom));z-index:5;display:flex;align-items:flex-end;pointer-events:none}
+.side>*{pointer-events:auto}
+.sideTab{writing-mode:vertical-rl;padding:12px 6px;border-radius:12px 0 0 12px;background:var(--red);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px;box-shadow:0 2px 8px #0003}
+.sideTab b{writing-mode:horizontal-tb;font-size:12px;background:#fff3;border-radius:8px;padding:2px 4px}
+.sideIn{display:none;width:118px;max-height:55vh;overflow:auto;padding:6px;background:color-mix(in srgb,var(--card) 55%,transparent);border-radius:12px 0 0 12px;box-shadow:0 2px 10px #0003}
+.side.open .sideIn{display:block}
+.plan.mini{gap:4px}
+.plan.mini li button{grid-template-columns:auto 1fr;gap:2px 6px;padding:4px 6px;min-height:0;background:color-mix(in srgb,var(--bg) 45%,transparent)}
+.plan.mini .b{font-size:16px}.plan.mini .dots{grid-column:1/-1;gap:3px}.plan.mini .dots i{width:10px;height:10px}
 .dots{display:flex;gap:4px;flex-wrap:wrap}
 .dots i{width:14px;height:14px;border-radius:50%;background:var(--h0);border:1px solid var(--line)}
 .dots i.y{background:var(--ok);border-color:var(--ok)}.dots i.n{background:var(--h2);border-color:var(--h2)}
@@ -313,6 +322,11 @@ dialog::backdrop{background:#000a}
     </div>
   </div>
 
+  <aside id="side" class="side" hidden>
+    <button id="sideTab" class="sideTab" aria-expanded="false" aria-controls="sideIn">숙제<b id="sideBadge"></b></button>
+    <div class="sideIn" id="sideIn"><div class="mute" style="font-size:12px;margin:0 0 4px">오늘의 숙제</div><ul class="plan mini" id="sidePlan"></ul></div>
+  </aside>
+
   <div class="card">
     <h2>마스터 점검 <span class="mute" style="font-weight:500">· 이 과제를 완전히 익혔는지</span></h2>
     <div id="masterBox"></div>
@@ -381,7 +395,7 @@ const tid = (d,s) => 't_d'+d+'_'+s;
 const slotOf = id => { const m = /^t_d(\d+)_([mb])$/.exec(id); return m ? { day:+m[1], s:m[2] } : null; };
 const ALL = []; for (let d=1; d<=30; d++) ALL.push(tid(d,'m'), tid(d,'b'));
 const PASS = 3; // 하루에 같은 BPM에서 성공 3회 = 그 BPM 통과
-const DEF = { name:'', min:0, max:0, start:0, step:5, reps:5, stages:3, note:'', checks:[], mastered:'', theory:null, score:null, track:0 };
+const DEF = { name:'', min:0, max:0, start:0, step:5, reps:3, stages:3, note:'', checks:[], mastered:'', theory:null, score:null, track:0 };
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
@@ -672,7 +686,8 @@ function renderTask(){
   $('aud').loop = !!S.settings.loop; $('loop').classList.toggle('on', !!S.settings.loop); $('loop').setAttribute('aria-pressed', String(!!S.settings.loop));
 
   // BPM / 계획
-  $('bpmArea').hidden = !hasBpm(t); $('noBpm').hidden = hasBpm(t);
+  $('bpmArea').hidden = !hasBpm(t); $('noBpm').hidden = hasBpm(t); $('side').hidden = !hasBpm(t);
+  $('side').classList.toggle('open', S.settings.side !== false); $('sideTab').setAttribute('aria-expanded', String(S.settings.side !== false));
   if (hasBpm(t)) {
     const start = Math.max(t.start || 0, t.min), lo = Math.min(start, b||start), hi = Math.max(t.max, t.min);
     $('tBar').style.width = (b ? clamp((b-lo)/(hi-lo||1)*100,0,100) : 0) + '%';
@@ -686,6 +701,8 @@ function renderTask(){
       let dots = ''; for (let i=0; i<Math.max(t.reps, rs.length); i++) dots += `<i class="${rs[i] ? (rs[i].ok?'y':'n') : ''}"></i>`;
       return `<li><button data-b="${v}" class="${v===M.bpm?'sel':''}"><span class="b">${v}</span><span class="dots">${dots}</span><span class="mute">${okN}/${t.reps}</span></button></li>`;
     }).join('');
+    $('sidePlan').innerHTML = $('plan').innerHTML.replace(/<span class="mute">/g, '<span class="mute" style="text-align:end">');
+    { const h = hw(id); $('sideBadge').textContent = h.done ? '✓' : `${h.n}/${h.total}`; }
     $('planNote').textContent = (pb > start ? `어제까지 통과한 ${pb} BPM부터 ${t.step}씩 올려요.` : `교재 시작 BPM ${start}부터 ${t.step}씩 올려요.`) + ` 단계마다 ${t.reps}번 성공하면 숙제 완료예요. 한 BPM에서 하루 ${PASS}번 성공하면 그 BPM 통과로 기록되고 내일 계획이 올라가요. ✓ ✗로 한 번 칠 때마다 기록하세요.`;
   }
 
@@ -917,6 +934,8 @@ function addRep(ok){
 }
 $('ok').onclick = () => addRep(true);
 $('ng').onclick = () => addRep(false);
+$('sideTab').onclick = () => { S.settings.side = S.settings.side === false; saveLocal(); push('settings'); renderTask(); };
+$('sidePlan').onclick = e => $('plan').onclick(e);
 $('plan').onclick = e => { const b = e.target.closest('[data-b]'); if (b) { setBpm(+b.dataset.b); M.touched = true; if (M.on) M.next = M.ctx.currentTime + 0.05; renderTask(); } };
 
 // 연습 시간 (메트로놈이나 오디오가 켜져 있는 동안)
@@ -1001,7 +1020,7 @@ $('fReset').onclick = () => {
 $('tForm').onsubmit = e => {
   e.preventDefault();
   const n = k => +$(FF[k]).value;
-  const v = { name:$('fName').value.trim(), min:clamp(n('min')||100,30,300), start:clamp(n('start')||n('min')||100,30,300), step:clamp(n('step')||5,1,30), reps:clamp(n('reps')||5,1,30), stages:clamp(n('stages')||3,1,8), note:$('fNote').value.trim() };
+  const v = { name:$('fName').value.trim(), min:clamp(n('min')||100,30,300), start:clamp(n('start')||n('min')||100,30,300), step:clamp(n('step')||5,1,30), reps:clamp(n('reps')||3,1,30), stages:clamp(n('stages')||3,1,8), note:$('fNote').value.trim() };
   v.max = clamp(Math.max(n('max')||v.min, v.min),30,300);
   if (v.start > v.min) v.start = v.min;
   // 교재 값과 같은 항목은 저장하지 않음
